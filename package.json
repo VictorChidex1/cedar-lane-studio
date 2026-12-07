@@ -12,10 +12,13 @@
     "lint": "oxlint",
     "typecheck": "npm run typecheck --workspace frontend && npm run typecheck --workspace functions",
     "test": "vitest run",
-    "seed": "node scripts/seed-emulator.mjs",
+    "seed": "node scripts/seed.mjs",
     "emulators": "firebase emulators:start --project demo-cedar-lane-studio --import=.firebase/emulator-export --export-on-exit",
     "emulators:only": "firebase emulators:start --project demo-cedar-lane-studio --only auth,firestore,functions,hosting --import=.firebase/emulator-export --export-on-exit",
-    "emulators:export": "firebase emulators:export .firebase/emulator-export --force --project demo-cedar-lane-studio"
+    "emulators:export": "firebase emulators:export .firebase/emulator-export --force --project demo-cedar-lane-studio",
+    "seed:prod": "node scripts/seed.mjs --production",
+    "admin:grant": "node scripts/grant-admin.mjs",
+    "emulators:stop": "node scripts/emulators-stop.mjs"
   },
   "devDependencies": {
     "firebase-tools": "^15.7.0",
