@@ -18,12 +18,15 @@ export function HomePage() {
             <Link className="button button--primary" to="/booking">Book an appointment <span aria-hidden="true">↗</span></Link>
             <Link className="text-link" to="/services">Explore services</Link>
           </div>
-          <p className="welcome-hero__note"><span className="tiny-leaf" aria-hidden="true">✳</span> Made for your moment.</p>
+          <ol className="booking-steps" aria-label="Booking is simple">
+            <li><span className="booking-steps__number">01</span><span>Choose a service</span></li>
+            <li><span className="booking-steps__number">02</span><span>Pick a time</span></li>
+            <li><span className="booking-steps__number">03</span><span>Confirm</span></li>
+          </ol>
         </div>
         <div className="welcome-art">
-          <img src="/hero-section.png" alt="Cedar Lane Studio appointment booking on a laptop and phone in a calm studio setting" />
+          <img src="/cedar-lane-hero.png" alt="A stylist gently finishing a client’s hair in a warm, plant-filled Cedar Lane studio" />
         </div>
-        <div className="welcome-hero__bottom"><span>CEDAR LANE STUDIO</span><span>Care, at your own pace</span></div>
       </section>
 
       <section className="home-process">

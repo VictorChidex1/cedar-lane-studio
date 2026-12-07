@@ -29,17 +29,21 @@
 .public-nav__account { margin-left: 11px; }
 .menu-toggle { display: none; }
 .home-page { overflow: hidden; }
-.welcome-hero { position: relative; display: grid; min-height: 597px; grid-template-columns: .93fr 1.07fr; align-items: center; column-gap: 8%; padding-top: 45px; padding-bottom: 60px; }
-.welcome-hero__copy { position: relative; z-index: 2; max-width: 480px; padding-bottom: 18px; }
-.welcome-hero h1, .home-process h2, .home-cta h2, .page-heading h1 { margin: 0; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(54px, 6.2vw, 80px); font-weight: 500; letter-spacing: -2.3px; line-height: 1.02; }
+.welcome-hero { position: relative; display: grid; min-height: 500px; grid-template-columns: .95fr 1.05fr; align-items: center; column-gap: 6%; padding-top: 25px; padding-bottom: 42px; }
+.welcome-hero__copy { position: relative; z-index: 2; max-width: 490px; animation: hero-rise-in .65s ease-out both; }
+.welcome-hero h1, .home-process h2, .home-cta h2, .page-heading h1 { margin: 0; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(50px, 4.5vw, 66px); font-weight: 500; letter-spacing: -2px; line-height: 1.02; }
 .welcome-hero h1 em, .home-process h2 em, .home-cta h2 em { color: #758260; font-weight: 500; }
-.welcome-hero__description { max-width: 390px; margin: 23px 0 27px; color: #73796f; font-size: 14px; line-height: 1.85; }
-.welcome-hero__actions { display: flex; align-items: center; gap: 25px; }
-.welcome-hero__note { display: flex; align-items: center; gap: 10px; margin: 47px 0 0; color: #818577; font-size: 10px; letter-spacing: .5px; }
-.tiny-leaf { color: #86916d; font-size: 16px; }
-.welcome-art { position: relative; width: 100%; aspect-ratio: 1.36; overflow: hidden; background: #e9e8db; }
-.welcome-art img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
-.welcome-hero__bottom { position: absolute; right: 32px; bottom: 23px; left: 32px; display: flex; justify-content: space-between; color: #888b7e; font-size: 9px; letter-spacing: .9px; }
+.welcome-hero__description { max-width: 390px; margin: 19px 0 24px; color: #73796f; font-size: 14px; line-height: 1.85; }
+.welcome-hero__actions { display: flex; align-items: center; gap: 23px; }
+.booking-steps { display: grid; max-width: 485px; grid-template-columns: repeat(3, 1fr); margin: 30px 0 0; padding: 15px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.booking-steps li { display: flex; min-height: 25px; align-items: center; gap: 8px; color: #697367; font-size: 10px; }
+.booking-steps li + li { padding-left: 14px; border-left: 1px solid var(--line); }
+.booking-steps__number { display: grid; width: 22px; height: 22px; flex: 0 0 auto; place-items: center; border: 1px solid #d8decb; border-radius: 50%; color: #74815e; font-size: 8px; font-weight: 700; }
+.welcome-art { position: relative; width: 100%; aspect-ratio: 1.36; overflow: hidden; border-radius: 12px 120px 12px 12px; background: #e9e8db; box-shadow: 0 28px 58px rgb(39 61 49 / 13%); animation: hero-image-in .8s .12s ease-out both; transition: transform .35s ease, box-shadow .35s ease; }
+.welcome-art:hover { transform: translateY(-4px); box-shadow: 0 34px 66px rgb(39 61 49 / 17%); }
+.welcome-art img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 58% center; }
+@keyframes hero-rise-in { from { opacity: 0; transform: translateY(17px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes hero-image-in { from { opacity: 0; } to { opacity: 1; } }
 .home-process { padding: 91px 0 100px; background: var(--paper); }
 .home-process__inner { display: grid; grid-template-columns: .83fr 1.17fr; gap: 12%; }
 .home-process__intro { max-width: 365px; }
@@ -145,8 +149,7 @@
 
 @media (max-width: 900px) {
   .page-container { width: min(100% - 48px, 1216px); }
-  .welcome-hero { min-height: 555px; column-gap: 5%; }
-  .welcome-art { min-height: 370px; }
+  .welcome-hero { min-height: 475px; column-gap: 5%; }
   .public-nav { gap: 22px; }
   .public-nav__account { margin-left: 0; }
   .portal-header__inner { gap: 18px; }
@@ -170,13 +173,12 @@
   .public-nav > a:not(.button) { padding: 14px 5px; border-bottom: 1px solid #f0f0e9; }
   .public-nav__account { margin: 0; }
   .public-nav__cta { align-self: flex-start; margin-top: 14px; }
-  .welcome-hero { grid-template-columns: 1fr; gap: 27px; padding-top: 62px; padding-bottom: 66px; }
+  .welcome-hero { min-height: unset; grid-template-columns: 1fr; gap: 25px; padding-top: 42px; padding-bottom: 54px; }
   .welcome-hero__copy { max-width: 520px; padding-bottom: 0; }
-  .welcome-hero h1 { font-size: clamp(54px, 13vw, 72px); }
+  .welcome-hero h1 { font-size: clamp(48px, 10.5vw, 64px); }
   .welcome-hero__description { max-width: 390px; font-size: 13px; }
-  .welcome-hero__note { margin-top: 30px; }
-  .welcome-art { min-height: 340px; }
-  .welcome-hero__bottom { right: 21px; bottom: 23px; left: 21px; }
+  .booking-steps { margin-top: 26px; }
+  .welcome-art { min-height: 320px; aspect-ratio: 1.3; border-top-right-radius: 95px; }
   .home-process { padding: 68px 0 73px; }
   .home-process__inner { grid-template-columns: 1fr; gap: 34px; }
   .home-process h2 { font-size: 43px; }
@@ -217,10 +219,10 @@
 
 @media (max-width: 420px) {
   .welcome-hero__actions { align-items: flex-start; flex-direction: column; gap: 18px; }
-  .welcome-hero__note { margin-top: 24px; }
-  .welcome-art { min-height: 285px; }
-  .welcome-art { aspect-ratio: 1.12; }
-  .welcome-hero__bottom { right: 20px; left: 20px; font-size: 8px; }
+  .booking-steps { gap: 4px; }
+  .booking-steps li { flex-direction: column; align-items: flex-start; gap: 5px; font-size: 9px; }
+  .booking-steps li + li { padding-left: 10px; }
+  .welcome-art { min-height: 285px; aspect-ratio: 1.12; border-top-right-radius: 76px; }
   .home-cta h2 { font-size: 43px; }
   .public-footer__inner p { font-size: 9px; }
   .public-footer__inner > span { font-size: 9px; }
@@ -233,4 +235,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .welcome-art:hover { transform: none; }
 }
