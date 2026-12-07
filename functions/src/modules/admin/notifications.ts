@@ -71,16 +71,26 @@ async function hydrate(jobs: NotificationJob[]): Promise<AdminNotificationJob[]>
 export async function adminListNotificationJobs(input: {
   status?: string;
   limit?: number;
+  appointmentId?: string;
 }): Promise<AdminNotificationJob[]> {
   const limit = Math.min(Math.max(Number(input.limit ?? 100), 1), 200);
 
-  const snapshot = await db
-    .collection("notificationJobs")
-    .orderBy("createdAt", "desc")
-    .limit(limit)
-    .get();
+  const snapshot = input.appointmentId
+    ? await db
+        .collection("notificationJobs")
+        .where("appointmentId", "==", input.appointmentId)
+        .limit(50)
+        .get()
+    : await db
+        .collection("notificationJobs")
+        .orderBy("createdAt", "desc")
+        .limit(limit)
+        .get();
 
-  const jobs = snapshot.docs.map((doc) => toNotificationJob(doc.id, doc.data()));
+  const jobs = snapshot.docs
+    .map((doc) => toNotificationJob(doc.id, doc.data()))
+    .sort((a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0));
+
   const filtered = input.status
     ? jobs.filter((job) => job.status === input.status)
     : jobs;

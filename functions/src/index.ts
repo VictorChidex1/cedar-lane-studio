@@ -385,12 +385,13 @@ export const onNotificationJobCreated = onDocumentCreated(
 export const adminListNotificationJobs = onCall(
   CALLABLE_OPTIONS,
   adminCall<
-    { status?: string; limit?: number },
+    { status?: string; limit?: number; appointmentId?: string },
     { notifications: AdminNotificationJob[] }
   >(async (input) => ({
     notifications: await listAdminNotifications({
       status: input.status,
       limit: input.limit,
+      appointmentId: input.appointmentId,
     }),
   })),
 );

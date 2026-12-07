@@ -75,6 +75,26 @@ describe('administrator notification jobs', () => {
     })
   })
 
+  it('filters jobs by appointment for the detail screen', async () => {
+    const otherJobId = `test_notify_admin_job_other_${stamp}`
+    await db.doc(`notificationJobs/${otherJobId}`).set({
+      appointmentId: 'some_other_appointment',
+      recipientId: UID,
+      type: 'booking_cancelled',
+      status: 'sent',
+      attempts: 1,
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    })
+
+    try {
+      const jobs = await adminListNotificationJobs({ appointmentId: APPOINTMENT_ID })
+      expect(jobs.map((job) => job.id)).toEqual([JOB_ID])
+    } finally {
+      await db.doc(`notificationJobs/${otherJobId}`).delete()
+    }
+  })
+
   it('retries a failed job and marks it sent', async () => {
     const result = await adminRetryNotificationJob(JOB_ID)
 

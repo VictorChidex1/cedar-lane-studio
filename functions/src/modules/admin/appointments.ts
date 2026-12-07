@@ -10,6 +10,7 @@ export type AdminAppointmentSummary = {
   customerId: string;
   customerName: string;
   customerEmail: string;
+  customerPhone: string;
   staffId: string;
   staffName: string;
   serviceId: string;
@@ -39,6 +40,7 @@ function toSummary(id: string, data: Record<string, unknown>): AdminAppointmentS
     customerId: String(data.customerId ?? ""),
     customerName: "",
     customerEmail: "",
+    customerPhone: "",
     staffId: String(data.staffId ?? ""),
     staffName: String(staff.name ?? "Team member"),
     serviceId: String(data.serviceId ?? ""),
@@ -93,6 +95,7 @@ export async function adminListAppointments(input: {
       ...entry,
       customerName: identity?.name ?? "",
       customerEmail: identity?.email ?? "",
+      customerPhone: identity?.phone ?? "",
     };
   });
 }
@@ -114,5 +117,6 @@ export async function adminGetAppointment(
     ...summary,
     customerName: identity?.name ?? "",
     customerEmail: identity?.email ?? "",
+    customerPhone: identity?.phone ?? "",
   };
 }

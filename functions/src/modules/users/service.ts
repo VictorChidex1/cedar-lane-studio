@@ -63,7 +63,7 @@ export async function ensureUserProfile(input: {
   });
 }
 
-export type CustomerIdentity = { name: string; email: string };
+export type CustomerIdentity = { name: string; email: string; phone: string };
 
 /** Batch lookup used to show customer names on administrator screens. */
 export async function getCustomerIdentities(
@@ -83,6 +83,7 @@ export async function getCustomerIdentities(
     result.set(snapshot.id, {
       name: String(data.name ?? ""),
       email: String(data.email ?? ""),
+      phone: String(data.phone ?? ""),
     });
   }
   return result;
