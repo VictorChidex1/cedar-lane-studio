@@ -1,11 +1,27 @@
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions/logger";
+import { getAdminOverview as buildAdminOverview } from "./modules/admin/overview.js";
+import {
+  adminListServices as listAllServices,
+  saveService as saveServiceRecord,
+  setServiceActive as setServiceActiveRecord,
+  type ServiceInput,
+} from "./modules/admin/services.js";
+import {
+  adminListStaff as listAllStaff,
+  saveStaff as saveStaffRecord,
+  setStaffActive as setStaffActiveRecord,
+  type StaffInput,
+} from "./modules/admin/staff.js";
 import {
   cancelAppointment as cancelAppointmentFor,
   createAppointment as createAppointmentFor,
   listMyAppointments as listAppointmentsFor,
 } from "./modules/appointments/service.js";
 import { getAvailability as calculateAvailability } from "./modules/availability/service.js";
+import { listServices as listActiveServices } from "./modules/services/repository.js";
+import { listStaff as listActiveStaff } from "./modules/staff/repository.js";
+import { requireAdmin } from "./shared/auth.js";
 import { BookingError } from "./shared/errors.js";
 
 const CALLABLE_OPTIONS = {
@@ -20,6 +36,7 @@ const ERROR_CODES = {
   "not-found": "not-found",
   "permission-denied": "permission-denied",
   "failed-precondition": "failed-precondition",
+  "already-exists": "already-exists",
   unavailable: "aborted",
 } as const;
 
@@ -131,6 +148,96 @@ export const cancelAppointment = onCall(CALLABLE_OPTIONS, async (request) => {
       isAdmin: request.auth?.token.admin === true,
       appointmentId: data.appointmentId ?? "",
     });
+  } catch (error) {
+    return translate(error);
+  }
+});
+
+// Public catalogue reads: the site no longer imports static service/staff data.
+export const listServices = onCall(CALLABLE_OPTIONS, async () => {
+  try {
+    return { services: await listActiveServices(false) };
+  } catch (error) {
+    return translate(error);
+  }
+});
+
+export const listStaff = onCall(CALLABLE_OPTIONS, async () => {
+  try {
+    return { staff: await listActiveStaff(false) };
+  } catch (error) {
+    return translate(error);
+  }
+});
+
+// Administrator operations. Every one re-checks the admin claim server-side.
+export const getAdminOverview = onCall(CALLABLE_OPTIONS, async (request) => {
+  requireAdmin(request.auth);
+
+  try {
+    return await buildAdminOverview();
+  } catch (error) {
+    return translate(error);
+  }
+});
+
+export const adminListServices = onCall(CALLABLE_OPTIONS, async (request) => {
+  requireAdmin(request.auth);
+
+  try {
+    return { services: await listAllServices() };
+  } catch (error) {
+    return translate(error);
+  }
+});
+
+export const adminSaveService = onCall(CALLABLE_OPTIONS, async (request) => {
+  requireAdmin(request.auth);
+
+  try {
+    return await saveServiceRecord(request.data as ServiceInput);
+  } catch (error) {
+    return translate(error);
+  }
+});
+
+export const adminSetServiceActive = onCall(CALLABLE_OPTIONS, async (request) => {
+  requireAdmin(request.auth);
+  const data = (request.data ?? {}) as { serviceId?: string; isActive?: boolean };
+
+  try {
+    return await setServiceActiveRecord(data.serviceId ?? "", data.isActive === true);
+  } catch (error) {
+    return translate(error);
+  }
+});
+
+export const adminListStaff = onCall(CALLABLE_OPTIONS, async (request) => {
+  requireAdmin(request.auth);
+
+  try {
+    return { staff: await listAllStaff() };
+  } catch (error) {
+    return translate(error);
+  }
+});
+
+export const adminSaveStaff = onCall(CALLABLE_OPTIONS, async (request) => {
+  requireAdmin(request.auth);
+
+  try {
+    return await saveStaffRecord(request.data as StaffInput);
+  } catch (error) {
+    return translate(error);
+  }
+});
+
+export const adminSetStaffActive = onCall(CALLABLE_OPTIONS, async (request) => {
+  requireAdmin(request.auth);
+  const data = (request.data ?? {}) as { staffId?: string; isActive?: boolean };
+
+  try {
+    return await setStaffActiveRecord(data.staffId ?? "", data.isActive === true);
   } catch (error) {
     return translate(error);
   }

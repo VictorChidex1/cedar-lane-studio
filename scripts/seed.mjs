@@ -5,8 +5,9 @@
 //   npm run seed:prod            -> project cedar-lane-studio using ADC
 //   node scripts/seed.mjs --project=other-project
 //
-// Documents are created only when missing. Re-running never overwrites data an
-// administrator has since edited through the app.
+// Documents are created only when missing, and existing documents only receive
+// fields they do not yet have. Re-running therefore never overwrites data an
+// administrator has edited through the app.
 import { argv } from 'node:process'
 
 const args = argv.slice(2)
@@ -71,9 +72,12 @@ for (const service of serviceCatalog) {
       name: service.name,
       slug: service.slug,
       category: service.category,
+      description: service.description,
       durationMinutes: service.durationMinutes,
       price: { amount: service.price.amount, currencyCode: service.price.currencyCode },
       imageUrl: service.imageUrl,
+      imageAlt: service.imageAlt,
+      featured: service.featured,
       isActive: service.active,
     },
   })
@@ -86,7 +90,10 @@ for (const member of teamMembers) {
       name: member.name,
       role: member.role,
       serviceIds: member.serviceIds,
+      specialties: member.specialties,
+      bio: member.bio,
       imageUrl: member.imageUrl,
+      bookable: member.bookable,
       workingHours:
         schedule[member.id] ?? weekly([1, 2, 3, 4, 5], 540, 1020, 750, 810),
       isActive: member.active,
@@ -95,17 +102,35 @@ for (const member of teamMembers) {
 }
 
 const existing = await db.getAll(...entries.map((entry) => entry.ref))
-const existingPaths = new Set(
-  existing.filter((snapshot) => snapshot.exists).map((snapshot) => snapshot.ref.path),
+const existingByPath = new Map(
+  existing.filter((snapshot) => snapshot.exists).map((snapshot) => [snapshot.ref.path, snapshot]),
 )
-const missing = entries.filter((entry) => !existingPaths.has(entry.ref.path))
 
-if (missing.length > 0) {
-  const batch = db.batch()
-  for (const entry of missing) batch.create(entry.ref, entry.data)
-  await batch.commit()
+const toCreate = []
+const toBackfill = []
+
+for (const entry of entries) {
+  const snapshot = existingByPath.get(entry.ref.path)
+  if (!snapshot) {
+    toCreate.push(entry)
+    continue
+  }
+
+  const current = snapshot.data() ?? {}
+  const missing = {}
+  for (const [key, value] of Object.entries(entry.data)) {
+    if (!(key in current)) missing[key] = value
+  }
+  if (Object.keys(missing).length > 0) {
+    toBackfill.push({ ref: entry.ref, data: missing })
+  }
 }
 
+const batch = db.batch()
+for (const entry of toCreate) batch.create(entry.ref, entry.data)
+for (const entry of toBackfill) batch.update(entry.ref, entry.data)
+if (toCreate.length + toBackfill.length > 0) await batch.commit()
+
 console.log(
-  `${projectId}: created ${missing.length}, skipped ${entries.length - missing.length} existing.`,
+  `${projectId}: created ${toCreate.length}, back-filled ${toBackfill.length}, unchanged ${entries.length - toCreate.length - toBackfill.length}.`,
 )

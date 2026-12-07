@@ -4,6 +4,7 @@ export type BookingErrorCode =
   | "not-found"
   | "permission-denied"
   | "failed-precondition"
+  | "already-exists"
   | "unavailable";
 
 /**
