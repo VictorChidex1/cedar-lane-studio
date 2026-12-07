@@ -1,12 +1,34 @@
 import { Clock3 } from "lucide-react";
 import { Link, useParams } from "react-router";
+import { ErrorState, LoadingState } from "../components/ui/StatusPanel";
 import { NotFoundPage } from "./NotFoundPage";
 import { formatDuration, formatPrice } from "../lib/formatters";
-import { getServiceBySlug } from "../features/services/serviceCatalog";
+import { useServices } from "../hooks/useCatalog";
 
 export function ServiceDetailsPage() {
   const { serviceSlug } = useParams();
-  const service = getServiceBySlug(serviceSlug);
+  const { state, services, error, reload } = useServices();
+  const service = services.find((entry) => entry.slug === serviceSlug);
+
+  if (state === "loading") {
+    return (
+      <div className="page-content">
+        <LoadingState label="Loading this service…" />
+      </div>
+    );
+  }
+
+  if (state === "error") {
+    return (
+      <div className="page-content">
+        <ErrorState
+          message={error}
+          onRetry={() => void reload()}
+          title="Service unavailable"
+        />
+      </div>
+    );
+  }
 
   if (!service) return <NotFoundPage />;
 

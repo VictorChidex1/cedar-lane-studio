@@ -4,13 +4,8 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { PageHeading } from "../components/ui/PageHeading";
 import { EmptyState, ErrorState, LoadingState } from "../components/ui/StatusPanel";
 import type { AvailabilityResult } from "../features/booking/types";
-import { getActiveServices } from "../features/services/serviceCatalog";
-import {
-  getBookableTeamMemberById,
-  getEligibleTeamMembers,
-  isEligibleForService,
-} from "../features/team/teamMembers";
 import { useAuthUser } from "../hooks/useAuthUser";
+import { useServices, useStaff } from "../hooks/useCatalog";
 import { BookingApiError, createBooking, fetchAvailability } from "../lib/bookingApi";
 import {
   formatDateKey,
@@ -52,13 +47,32 @@ export function BookingPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuthUser();
+  const {
+    state: servicesState,
+    services,
+    error: servicesError,
+    reload: reloadServices,
+  } = useServices();
+  const {
+    state: staffState,
+    staff,
+    error: staffError,
+    reload: reloadStaff,
+  } = useStaff();
 
-  const activeServices = getActiveServices();
+  const activeServices = services;
+  const isEligibleForService = (
+    member: (typeof staff)[number],
+    serviceId: string,
+  ) => member.serviceIds.includes(serviceId);
+
   const requestedServiceId = searchParams.get("serviceId");
   const requestedStaffId = searchParams.get("staffId");
   const requestedStartAt = searchParams.get("startAt");
 
-  const requestedStaff = getBookableTeamMemberById(requestedStaffId);
+  const requestedStaff = staff.find(
+    (member) => member.id === requestedStaffId && member.active && member.bookable,
+  );
   const selectedService = activeServices.find(
     (service) => service.id === requestedServiceId,
   );
@@ -71,7 +85,12 @@ export function BookingPage() {
   );
   const selectedStaff = staffMismatch ? undefined : requestedStaff;
   const eligibleStaff = selectedService
-    ? getEligibleTeamMembers(selectedService.id)
+    ? staff.filter(
+        (member) =>
+          member.active &&
+          member.bookable &&
+          isEligibleForService(member, selectedService.id),
+      )
     : [];
 
   const visibleServices = selectedStaff
@@ -174,6 +193,39 @@ export function BookingPage() {
     }
     return groups.filter((group) => group.slots.length > 0);
   }, [activeDay, timeZone]);
+
+  if (servicesState === "loading" || staffState === "loading") {
+    return (
+      <div className="page-content booking-page">
+        <PageHeading
+          eyebrow="YOUR NEXT VISIT"
+          title="Book an appointment"
+          description="Loading the studio catalogue."
+        />
+        <LoadingState label="Loading services and team…" />
+      </div>
+    );
+  }
+
+  if (servicesState === "error" || staffState === "error") {
+    return (
+      <div className="page-content booking-page">
+        <PageHeading
+          eyebrow="YOUR NEXT VISIT"
+          title="Book an appointment"
+          description="The studio catalogue could not be loaded."
+        />
+        <ErrorState
+          message={servicesError || staffError}
+          onRetry={() => {
+            reloadServices();
+            reloadStaff();
+          }}
+          title="Booking unavailable"
+        />
+      </div>
+    );
+  }
 
   async function handleConfirm() {
     if (!chosenSlot || !selectedService || !selectedStaff) return;

@@ -1,8 +1,10 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { getBookableTeamMembers } from './teamMembers'
+import { useStaff } from '../../hooks/useCatalog'
 
 export function TeamSection() {
+  const { staff } = useStaff()
+
   return (
     <section className="home-team" aria-labelledby="home-team-title">
       <div className="page-container">
@@ -14,7 +16,7 @@ export function TeamSection() {
           <p>Thoughtful care starts with the people who make each visit feel personal.</p>
         </div>
         <div className="team-grid">
-          {getBookableTeamMembers().map((member) => (
+          {staff.map((member) => (
             <article className="team-card" key={member.id}>
               <div className="team-card__portrait">
                 <img src={member.imageUrl} alt={`Portrait of ${member.name}`} loading="lazy" />

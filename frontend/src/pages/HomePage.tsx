@@ -1,10 +1,10 @@
 import { Link } from "react-router";
 import { CalendarDays, ClipboardCheck, Sparkles } from "lucide-react";
 import { ServiceCard } from "../features/services/ServiceCard";
-import { getFeaturedServices } from "../features/services/serviceCatalog";
 import { TeamSection } from "../features/team/TeamSection";
 import { TestimonialsSection } from "../features/testimonials/TestimonialsSection";
 import { FAQSection } from "../components/home/FAQSection";
+import { useServices } from "../hooks/useCatalog";
 
 const bookingSteps = [
   {
@@ -28,6 +28,8 @@ const bookingSteps = [
 ];
 
 export function HomePage() {
+  const { services } = useServices();
+  const featured = services.filter((service) => service.featured);
   return (
     <div className="home-page">
       <section className="welcome-hero page-container">
@@ -94,7 +96,7 @@ export function HomePage() {
           </p>
         </div>
         <div className="service-grid service-grid--featured">
-          {getFeaturedServices().map((service) => (
+          {featured.map((service) => (
             <ServiceCard key={service.id} service={service} />
           ))}
         </div>
