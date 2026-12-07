@@ -19,5 +19,5 @@ firestore-debug.log
 !.vscode/extensions.json
 .idea/
 
-# Internal booking-integrity note (never publish)
-/docs/booking-integrity.md
+# Documentation stays on this machine only
+/docs/
