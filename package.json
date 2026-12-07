@@ -20,9 +20,13 @@
     "admin:grant": "node scripts/grant-admin.mjs",
     "emulators:stop": "node scripts/emulators-stop.mjs",
     "users:backfill": "node scripts/backfill-users.mjs",
-    "users:backfill:prod": "node scripts/backfill-users.mjs --production"
+    "users:backfill:prod": "node scripts/backfill-users.mjs --production",
+    "test:e2e": "playwright test",
+    "test:all": "vitest run && playwright test"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@playwright/test": "^1.65.2",
     "firebase-tools": "^15.7.0",
     "oxlint": "^1.96.0",
     "vitest": "^4.1.12"
