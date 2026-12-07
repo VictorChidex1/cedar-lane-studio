@@ -5,6 +5,8 @@ functions/lib/
 .firebase/
 /.agents/
 /opencode.json
+/codex.md
+/AGENTS.md
 .firebase-debug.log
 firebase-debug.log
 *.local
