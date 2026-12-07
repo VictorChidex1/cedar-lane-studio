@@ -18,7 +18,9 @@
     "emulators:export": "firebase emulators:export .firebase/emulator-export --force --project demo-cedar-lane-studio",
     "seed:prod": "node scripts/seed.mjs --production",
     "admin:grant": "node scripts/grant-admin.mjs",
-    "emulators:stop": "node scripts/emulators-stop.mjs"
+    "emulators:stop": "node scripts/emulators-stop.mjs",
+    "users:backfill": "node scripts/backfill-users.mjs",
+    "users:backfill:prod": "node scripts/backfill-users.mjs --production"
   },
   "devDependencies": {
     "firebase-tools": "^15.7.0",

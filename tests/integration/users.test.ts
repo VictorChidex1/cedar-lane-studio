@@ -53,6 +53,21 @@ describe('user profiles', () => {
     expect(profile.role).toBe('admin')
   })
 
+  it('creates an administrator profile when the token carries the claim', async () => {
+    const adminUid = `test_admin_profile_${Date.now()}`
+    const profile = await ensureUserProfile({
+      uid: adminUid,
+      email: 'admin@example.com',
+      name: 'Admin Person',
+      isAdmin: true,
+    })
+    expect(profile.role).toBe('admin')
+
+    const stored = await db.doc(`users/${adminUid}`).get()
+    expect(stored.data()?.role).toBe('admin')
+    await db.doc(`users/${adminUid}`).delete()
+  })
+
   it('resolves customer identities for administrator screens', async () => {
     const identities = await getCustomerIdentities([uid, 'missing_user'])
     expect(identities.get(uid)?.name).toBe('Renamed Customer')

@@ -18,6 +18,8 @@ export async function ensureUserProfile(input: {
   uid: string;
   email?: string;
   name?: string;
+  /** Derived from the verified token, never from the request body. */
+  isAdmin?: boolean;
 }): Promise<UserProfile> {
   if (!input.uid) {
     throw new BookingError("unauthenticated", "Sign in to continue.");
@@ -25,6 +27,7 @@ export async function ensureUserProfile(input: {
 
   const name = (input.name ?? "").trim().slice(0, 100);
   const email = (input.email ?? "").trim().slice(0, 254);
+  const initialRole: UserProfile["role"] = input.isAdmin === true ? "admin" : "customer";
   const ref = db.doc(`users/${input.uid}`);
 
   return db.runTransaction(async (transaction) => {
@@ -35,11 +38,11 @@ export async function ensureUserProfile(input: {
         uid: input.uid,
         name,
         email,
-        role: "customer",
+        role: initialRole,
         createdAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
       });
-      return { uid: input.uid, name, email, role: "customer" as const };
+      return { uid: input.uid, name, email, role: initialRole };
     }
 
     const existing = snapshot.data() ?? {};

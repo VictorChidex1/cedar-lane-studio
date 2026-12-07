@@ -125,6 +125,7 @@ export const ensureUserProfile = onCall(
       uid: caller.uid,
       email: caller.email,
       name: input.name,
+      isAdmin: caller.isAdmin,
     }),
   ),
 );
