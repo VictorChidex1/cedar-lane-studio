@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { CalendarDays, ClipboardCheck, Sparkles } from 'lucide-react'
 import { ServiceCard } from '../features/services/ServiceCard'
 import { getFeaturedServices } from '../features/services/serviceCatalog'
+import { TeamSection } from '../features/team/TeamSection'
 
 const bookingSteps = [
   { number: '01', title: 'Choose a service', text: 'Find the care that suits you and review its price and duration.', Icon: Sparkles },
@@ -88,6 +89,8 @@ export function HomePage() {
           <Link className="about-story-link" to="/about">Discover our story <span aria-hidden="true">↗</span></Link>
         </div>
       </section>
+
+      <TeamSection />
 
       <section className="home-cta page-container">
         <div><p className="eyebrow">Whenever you’re ready</p><h2>Your next visit<br /><em>starts here.</em></h2></div>
