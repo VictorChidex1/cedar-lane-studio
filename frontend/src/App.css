@@ -939,11 +939,11 @@
 .admin-content {
   min-height: calc(100vh - 76px);
   min-width: 0;
-  padding-inline: 38px;
+  padding: 38px 38px 0;
 }
 .admin-content .page-content {
   width: min(100%, 1050px);
-  padding-top: 51px;
+  padding-top: 13px;
 }
 .admin-content .page-heading h1 {
   font-size: clamp(35px, 3.8vw, 48px);
@@ -983,7 +983,7 @@
     margin-left: 232px;
   }
   .admin-content {
-    padding-inline: 28px;
+    padding: 28px 28px 0;
   }
 }
 
@@ -1242,11 +1242,11 @@
   }
   .admin-content {
     min-height: calc(100vh - 68px);
-    padding-inline: 18px;
+    padding: 24px 18px 0;
   }
   .admin-content .page-content {
     width: 100%;
-    padding-top: 42px;
+    padding-top: 18px;
   }
   .admin-content .page-heading h1 {
     font-size: 39px;
