@@ -155,7 +155,10 @@ export function AdminAppointmentDetailPage() {
           </div>
           <div>
             <dt>Customer</dt>
-            <dd>{appointment.customerId}</dd>
+            <dd>
+              {appointment.customerName || appointment.customerId}
+              {appointment.customerEmail ? ` · ${appointment.customerEmail}` : ''}
+            </dd>
           </div>
           {appointment.cancelledAt ? (
             <div>

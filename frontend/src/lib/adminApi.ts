@@ -147,6 +147,8 @@ export type ExceptionInput = {
 export type AdminAppointment = {
   id: string
   customerId: string
+  customerName: string
+  customerEmail: string
   staffId: string
   staffName: string
   serviceId: string

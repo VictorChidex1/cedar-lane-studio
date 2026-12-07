@@ -12,6 +12,7 @@ import { ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import { LoadingState } from "../../components/ui/StatusPanel";
 import { auth } from "../../lib/firebase";
+import { ensureProfile } from "../../lib/accountApi";
 import "./AuthPage.css";
 
 type AuthMode = "login" | "register";
@@ -176,6 +177,7 @@ export function AuthPage({ mode }: AuthPageProps) {
           return;
         }
 
+        await ensureProfile(name).catch(() => undefined);
         navigate(nextPath, { replace: true });
       } catch (error) {
         setErrorMessage(getAuthErrorMessage(error));
@@ -188,7 +190,8 @@ export function AuthPage({ mode }: AuthPageProps) {
 
     setIsSubmitting(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      const credential = await signInWithEmailAndPassword(auth, email, password);
+      await ensureProfile(credential.user.displayName ?? undefined).catch(() => undefined);
       navigate(nextPath, { replace: true });
     } catch (error) {
       setErrorMessage(getAuthErrorMessage(error));
