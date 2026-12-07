@@ -1,0 +1,13 @@
+export const STUDIO_TIME_ZONE = "America/New_York";
+
+export const SLOT_STEP_MINUTES = 15;
+export const SLOT_STEP_MS = SLOT_STEP_MINUTES * 60 * 1000;
+
+export const BOOKING_WINDOW_DAYS = 60;
+export const MAX_AVAILABILITY_RANGE_DAYS = 62;
+export const AVAILABILITY_DEFAULT_DAYS = 14;
+
+export const MINIMUM_NOTICE_MINUTES = 120;
+export const CUSTOMER_CANCELLATION_CUTOFF_MINUTES = 24 * 60;
+
+export const APPOINTMENTS_PAGE_LIMIT = 100;

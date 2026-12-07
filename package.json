@@ -11,13 +11,16 @@
     "build": "npm run build --workspace frontend && npm run build --workspace functions",
     "lint": "oxlint",
     "typecheck": "npm run typecheck --workspace frontend && npm run typecheck --workspace functions",
+    "test": "vitest run",
+    "seed": "node scripts/seed-emulator.mjs",
     "emulators": "firebase emulators:start --project demo-cedar-lane-studio --import=.firebase/emulator-export --export-on-exit",
     "emulators:only": "firebase emulators:start --project demo-cedar-lane-studio --only auth,firestore,functions,hosting --import=.firebase/emulator-export --export-on-exit",
     "emulators:export": "firebase emulators:export .firebase/emulator-export --force --project demo-cedar-lane-studio"
   },
   "devDependencies": {
     "firebase-tools": "^15.7.0",
-    "oxlint": "^1.96.0"
+    "oxlint": "^1.96.0",
+    "vitest": "^4.1.12"
   },
   "dependencies": {
     "framer-motion": "^15.0.1"
