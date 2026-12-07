@@ -1415,3 +1415,53 @@
   justify-content: center;
   gap: 14px;
 }
+
+/* Customer profile */
+.profile-page {
+  max-width: 720px;
+}
+.profile-form {
+  display: grid;
+  gap: 8px;
+  padding: 26px;
+}
+.profile-form > label {
+  margin-top: 10px;
+  color: #465548;
+  font-size: 12px;
+  font-weight: 600;
+}
+.profile-form input {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #dedfd4;
+  border-radius: 3px;
+  background: white;
+  color: #344539;
+  font: inherit;
+  font-size: 15px;
+}
+.profile-form input:focus {
+  outline: none;
+  border-color: #82906e;
+  box-shadow: 0 0 0 3px rgb(130 144 110 / 14%);
+}
+.profile-form input:disabled {
+  background: #f5f5ef;
+  color: #858a7e;
+  cursor: not-allowed;
+}
+.profile-form__hint {
+  margin: 0;
+  color: #858a7e;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.profile-form__readonly {
+  margin: 0;
+  color: #344539;
+  font-size: 14px;
+}
+.profile-form__actions {
+  margin-top: 18px;
+}

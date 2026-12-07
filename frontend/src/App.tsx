@@ -17,6 +17,7 @@ import { BookingPage } from './pages/BookingPage'
 import { BookingConfirmationPage } from './pages/BookingConfirmationPage'
 import { AppointmentsPage } from './pages/AppointmentsPage'
 import { AppointmentDetailsPage } from './pages/AppointmentDetailsPage'
+import { ProfilePage } from './pages/ProfilePage'
 import { AdminServicesPage } from './pages/AdminServicesPage'
 import { AdminDashboardPage } from './pages/AdminDashboardPage'
 import { AdminServiceFormPage } from './pages/AdminServiceFormPage'
@@ -73,7 +74,7 @@ function App() {
         <Route path="customer" element={<Navigate to="/appointments" replace />} />
         <Route path="appointments" element={<AppointmentsPage />} />
         <Route path="appointments/:appointmentId" element={<AppointmentDetailsPage />} />
-        <Route path="profile" element={<PlaceholderPage eyebrow="YOUR ACCOUNT" title="Profile" description="Manage your contact details and account preferences." />} />
+        <Route path="profile" element={<ProfilePage />} />
       </Route>
 
       <Route path="admin" element={<RouteGuard access="admin"><AdminLayout /></RouteGuard>}>
