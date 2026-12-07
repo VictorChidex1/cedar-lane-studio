@@ -1,6 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { Brand } from '../../components/shared/Brand'
+import { SignOutButton } from '../../components/shared/SignOutButton'
+import { useAuthUser } from '../../hooks/useAuthUser'
+import { prefetchAdminData } from '../../lib/adminPrefetch'
 
 const adminLinks = [
   { to: '/admin', label: 'Overview', icon: '◫', end: true },
@@ -13,6 +16,14 @@ const adminLinks = [
 
 export function AdminLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { user } = useAuthUser()
+  const identity = user?.displayName?.trim() || user?.email || 'Studio admin'
+  const initial = (identity.trim()[0] ?? 'C').toUpperCase()
+
+  useEffect(() => {
+    prefetchAdminData()
+  }, [])
+
   return (
     <div className="admin-layout">
       <aside className={`admin-sidebar${menuOpen ? ' admin-sidebar--open' : ''}`}>
@@ -26,7 +37,8 @@ export function AdminLayout() {
           ))}
         </nav>
         <div className="admin-sidebar__bottom">
-          <div className="admin-account"><span className="admin-account__avatar">C</span><span><strong>Studio admin</strong><small>Administrator</small></span></div>
+          <div className="admin-account"><span className="admin-account__avatar">{initial}</span><span><strong>{identity}</strong><small>Administrator</small></span></div>
+          <SignOutButton className="admin-signout" />
           <Link className="sidebar-home" to="/">← Return to studio site</Link>
         </div>
       </aside>

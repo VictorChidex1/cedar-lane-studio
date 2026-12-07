@@ -17,6 +17,10 @@ import { BookingConfirmationPage } from './pages/BookingConfirmationPage'
 import { AppointmentsPage } from './pages/AppointmentsPage'
 import { AppointmentDetailsPage } from './pages/AppointmentDetailsPage'
 import { AdminServicesPage } from './pages/AdminServicesPage'
+import { AdminDashboardPage } from './pages/AdminDashboardPage'
+import { AdminServiceFormPage } from './pages/AdminServiceFormPage'
+import { AdminStaffPage } from './pages/AdminStaffPage'
+import { AdminStaffFormPage } from './pages/AdminStaffFormPage'
 import { AboutPage } from './pages/AboutPage'
 import { ContactPage } from './pages/ContactPage'
 
@@ -67,14 +71,14 @@ function App() {
       </Route>
 
       <Route path="admin" element={<RouteGuard access="admin"><AdminLayout /></RouteGuard>}>
-        <Route index element={<PlaceholderPage eyebrow="STUDIO OVERVIEW" title="Good to see you" description="Your studio overview and today’s activity will appear here." />} />
+        <Route index element={<AdminDashboardPage />} />
         <Route path="dashboard" element={<Navigate to="/admin" replace />} />
         <Route path="services" element={<AdminServicesPage />} />
-        <Route path="services/new" element={<PlaceholderPage eyebrow="STUDIO MENU" title="Add a service" description="Create a service for the Cedar Lane menu." />} />
-        <Route path="services/:serviceId" element={<PlaceholderPage eyebrow="STUDIO MENU" title="Edit service" description="Review and update this service." />} />
-        <Route path="staff" element={<PlaceholderPage eyebrow="YOUR TEAM" title="Staff" description="Manage the people who care for Cedar Lane clients." empty />} />
-        <Route path="staff/new" element={<PlaceholderPage eyebrow="YOUR TEAM" title="Add a team member" description="Add a staff member and their booking details." />} />
-        <Route path="staff/:staffId" element={<PlaceholderPage eyebrow="YOUR TEAM" title="Staff profile" description="Review this team member’s profile and schedule." />} />
+        <Route path="services/new" element={<AdminServiceFormPage />} />
+        <Route path="services/:serviceId" element={<AdminServiceFormPage />} />
+        <Route path="staff" element={<AdminStaffPage />} />
+        <Route path="staff/new" element={<AdminStaffFormPage />} />
+        <Route path="staff/:staffId" element={<AdminStaffFormPage />} />
         <Route path="schedules" element={<PlaceholderPage eyebrow="AVAILABILITY" title="Schedules" description="Set regular working hours and staff availability." empty />} />
         <Route path="schedule-exceptions" element={<PlaceholderPage eyebrow="AVAILABILITY" title="Schedule exceptions" description="Manage holidays, time off, and one-off schedule changes." empty />} />
         <Route path="appointments" element={<PlaceholderPage eyebrow="BOOKING OPERATIONS" title="Appointments" description="View and manage appointments across the studio." empty />} />

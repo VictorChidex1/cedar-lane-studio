@@ -52,6 +52,18 @@ export function RouteGuard({ children, access }: RouteGuardProps) {
     }
   }, [access])
 
+  async function refreshAccess() {
+    if (!user) return
+    setState('loading')
+    try {
+      // forceRefresh reissues the ID token so a newly granted claim is visible.
+      const token = await user.getIdTokenResult(true)
+      setState(access === 'customer' || token.claims.admin === true ? 'allowed' : 'forbidden')
+    } catch {
+      setState('error')
+    }
+  }
+
   if (state === 'loading') return <LoadingState label="Checking your access…" />
   if (state === 'error') {
     return (
@@ -76,7 +88,15 @@ export function RouteGuard({ children, access }: RouteGuardProps) {
           <span className="state-icon" aria-hidden="true">↗</span>
           <h1>Studio access required</h1>
           <p>This account doesn’t have administrator access.</p>
-          <Link className="button button--primary" to="/">Return to Cedar Lane</Link>
+          <p className="state-panel__hint">
+            If access was granted just now, refresh it — claims are only picked up when a new token is issued.
+          </p>
+          <div className="state-panel__actions">
+            <button className="button button--primary" onClick={() => void refreshAccess()} type="button">
+              Refresh access
+            </button>
+            <Link className="text-link" to="/">Return to Cedar Lane</Link>
+          </div>
         </div>
       </main>
     )

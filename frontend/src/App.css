@@ -1374,3 +1374,37 @@
     transition: none;
   }
 }
+
+/* Admin identity and access states */
+.admin-signout {
+  display: block;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #7d867a;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+.admin-signout:hover {
+  color: var(--deep-green);
+}
+.admin-account > span:last-child {
+  min-width: 0;
+}
+.admin-account strong {
+  overflow-wrap: anywhere;
+}
+.state-panel__hint {
+  color: #7d8278;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.state-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
