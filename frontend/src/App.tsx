@@ -7,6 +7,7 @@ import { CustomerLayout } from './app/layouts/CustomerLayout'
 import { PublicLayout } from './app/layouts/PublicLayout'
 import { PlaceholderPage } from './components/shared/PlaceholderPage'
 import { ScrollToTopButton } from './components/shared/ScrollToTopButton'
+import { ProfileSync } from './components/shared/ProfileSync'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { LoadingState } from './components/ui/StatusPanel'
@@ -92,6 +93,7 @@ function App() {
 
       <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      <ProfileSync />
       <ScrollToTopButton />
       </Suspense>
     </>
