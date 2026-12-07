@@ -2,7 +2,10 @@
   "name": "cedar-lane-studio",
   "private": true,
   "version": "0.1.0",
-  "workspaces": ["frontend", "functions"],
+  "workspaces": [
+    "frontend",
+    "functions"
+  ],
   "scripts": {
     "dev": "npm run dev --workspace frontend",
     "build": "npm run build --workspace frontend && npm run build --workspace functions",
@@ -14,5 +17,8 @@
   "devDependencies": {
     "firebase-tools": "^15.7.0",
     "oxlint": "^1.96.0"
+  },
+  "dependencies": {
+    "framer-motion": "^15.0.1"
   }
 }
