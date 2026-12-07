@@ -9,6 +9,7 @@ functions/lib/
 /AGENTS.md
 .firebase-debug.log
 firebase-debug.log
+firestore-debug.log
 *.local
 .env
 .env.*
