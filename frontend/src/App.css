@@ -121,7 +121,8 @@
   background: var(--cream);
 }
 .public-header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 20;
   border-bottom: 1px solid rgb(39 61 49 / 7%);
   background: rgb(250 249 245 / 92%);

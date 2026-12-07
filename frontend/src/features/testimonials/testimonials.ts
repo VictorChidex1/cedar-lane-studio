@@ -18,7 +18,7 @@ export const testimonials: Testimonial[] = [
     rating: 5,
     review:
       "Amelia understood exactly what I wanted. The entire experience was wonderful, and I left feeling more confident than ever.",
-    imageUrl: "/testimonials/emily-carter.webp",
+    imageUrl: "/testimonial/emily-carter.webp",
     isDemo: true,
   },
   {
@@ -28,7 +28,7 @@ export const testimonials: Testimonial[] = [
     rating: 5,
     review:
       "Such a beautiful experience. The atmosphere was calming, the service was thoughtful, and my skin felt refreshed afterwards.",
-    imageUrl: "/testimonials/sophia-mitchell.webp",
+    imageUrl: "/testimonial/sophia-mitchell.webp",
     isDemo: true,
   },
   {
@@ -38,7 +38,7 @@ export const testimonials: Testimonial[] = [
     rating: 5,
     review:
       "I genuinely needed a moment to unwind, and Cedar Lane delivered exactly that. Everything felt peaceful and welcoming.",
-    imageUrl: "/testimonials/jessica-williams.webp",
+    imageUrl: "/testimonial/jessica-williams.webp",
     isDemo: true,
   },
   {
@@ -48,7 +48,7 @@ export const testimonials: Testimonial[] = [
     rating: 5,
     review:
       "The attention to detail was impressive. My nails looked beautiful, and I really appreciated how welcoming everyone was.",
-    imageUrl: "/testimonials/rachel-morgan.webp",
+    imageUrl: "/testimonial/rachel-morgan.webp",
     isDemo: true,
   },
 ];
