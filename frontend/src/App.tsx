@@ -1,7 +1,7 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useLayoutEffect } from 'react'
 import './App.css'
 import './Services.css'
-import { Link, Navigate, Route, Routes } from 'react-router'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import { AdminLayout } from './app/layouts/AdminLayout'
 import { CustomerLayout } from './app/layouts/CustomerLayout'
 import { PublicLayout } from './app/layouts/PublicLayout'
@@ -15,9 +15,28 @@ import { ServiceDetailsPage } from './pages/ServiceDetailsPage'
 import { BookingPage } from './pages/BookingPage'
 import { AdminServicesPage } from './pages/AdminServicesPage'
 import { AboutPage } from './pages/AboutPage'
-import { ContactPage } from './components/home/ContactPage'
+import { ContactPage } from './pages/ContactPage'
 
 const RouteGuard = lazy(() => import('./app/auth/RouteGuard').then((module) => ({ default: module.RouteGuard })))
+const AuthPage = lazy(() => import('./features/auth/AuthPage').then((module) => ({ default: module.AuthPage })))
+
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+
+  useLayoutEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1))
+      if (target) {
+        target.scrollIntoView({ block: 'start' })
+        return
+      }
+    }
+
+    window.scrollTo(0, 0)
+  }, [pathname, hash])
+
+  return null
+}
 
 function AppointmentListPage() {
   return (
@@ -32,8 +51,10 @@ function AppointmentListPage() {
 
 function App() {
   return (
-    <Suspense fallback={<LoadingState label="Opening Cedar Lane Studio…" />}>
-    <Routes>
+    <>
+      <ScrollToTop />
+      <Suspense fallback={<LoadingState label="Opening Cedar Lane Studio…" />}>
+      <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<HomePage />} />
         <Route path="contact" element={<ContactPage />} />
@@ -42,8 +63,8 @@ function App() {
         <Route path="services/:serviceSlug" element={<ServiceDetailsPage />} />
         <Route path="booking" element={<BookingPage />} />
         <Route path="booking/confirmation/:appointmentId" element={<PlaceholderPage eyebrow="APPOINTMENT DETAILS" title="Your appointment" description="Your confirmed visit details will appear here." />} />
-        <Route path="login" element={<PlaceholderPage eyebrow="WELCOME BACK" title="Sign in to Cedar Lane" description="Access your appointments and account details." />} />
-        <Route path="register" element={<PlaceholderPage eyebrow="A WARM WELCOME" title="Create your account" description="Set up your Cedar Lane account to keep your visits together." />} />
+        <Route path="login" element={<AuthPage key="login" mode="login" />} />
+        <Route path="register" element={<AuthPage key="register" mode="register" />} />
       </Route>
 
       <Route element={<RouteGuard access="customer"><CustomerLayout /></RouteGuard>}>
@@ -70,8 +91,9 @@ function App() {
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />
-    </Routes>
-    </Suspense>
+      </Routes>
+      </Suspense>
+    </>
   )
 }
 

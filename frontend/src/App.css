@@ -140,7 +140,7 @@
 }
 .public-nav > a:not(.button) {
   color: #5d685e;
-  font-size: 12px;
+  font-size: 15px;
   text-decoration: none;
   transition: color 0.15s ease;
 }
@@ -155,6 +155,9 @@
 }
 .public-nav__account {
   margin-left: 11px;
+}
+.public-nav__cta {
+  font-size: 13px;
 }
 .menu-toggle {
   display: none;
@@ -401,12 +404,12 @@
   margin: 0 0 10px;
   color: #657064;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
 }
 .public-footer__studio > span {
   color: #87916f;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.3px;
   text-transform: uppercase;
@@ -414,7 +417,7 @@
 .public-footer__nav h2 {
   margin: 9px 0 17px;
   color: #87916f;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.4px;
   text-transform: uppercase;
@@ -428,7 +431,7 @@
 }
 .public-footer__nav a {
   color: #59665a;
-  font-size: 11px;
+  font-size: 15px;
   line-height: 1.5;
   text-decoration: none;
   transition: color .15s ease;
@@ -454,7 +457,7 @@
   padding-top: 16px;
   border-top: 1px solid #dedfd4;
   color: #83877d;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 @media (max-width: 900px) {
@@ -1014,6 +1017,7 @@
   .public-nav > a:not(.button) {
     padding: 14px 5px;
     border-bottom: 1px solid #f0f0e9;
+    font-size: 16px;
   }
   .public-nav__account {
     margin: 0;
@@ -1021,6 +1025,7 @@
   .public-nav__cta {
     align-self: flex-start;
     margin-top: 14px;
+    font-size: 14px;
   }
   .welcome-hero {
     min-height: unset;
@@ -1242,7 +1247,10 @@
     grid-column: auto;
   }
   .public-footer__nav ul {
-    gap: 10px;
+    gap: 12px;
+  }
+  .public-footer__nav a {
+    font-size: 16px;
   }
   .public-footer__bottom {
     grid-column: auto;

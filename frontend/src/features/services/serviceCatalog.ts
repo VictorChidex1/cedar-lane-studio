@@ -47,7 +47,8 @@ export const serviceCatalog: Service[] = [
     durationMinutes: 45,
     price: { amount: 35, currencyCode: "USD" },
     imageUrl: "/services/wash-and-blow-dry.webp",
-    imageAlt: "A stylist creating a smooth, voluminous blow-dry with a round brush",
+    imageAlt:
+      "A stylist creating a smooth, voluminous blow-dry with a round brush",
     featured: false,
     active: true,
   },
@@ -61,7 +62,8 @@ export const serviceCatalog: Service[] = [
     durationMinutes: 45,
     price: { amount: 40, currencyCode: "USD" },
     imageUrl: "/services/deep-conditioning-treatment.webp",
-    imageAlt: "A stylist applying a nourishing conditioning treatment at a wash basin",
+    imageAlt:
+      "A stylist applying a nourishing conditioning treatment at a wash basin",
     featured: false,
     active: true,
   },
@@ -104,7 +106,8 @@ export const serviceCatalog: Service[] = [
     durationMinutes: 45,
     price: { amount: 30, currencyCode: "USD" },
     imageUrl: "/services/classic-manicure.webp",
-    imageAlt: "A nail technician applying a neutral polish during a classic manicure",
+    imageAlt:
+      "A nail technician applying a neutral polish during a classic manicure",
     featured: false,
     active: true,
   },
@@ -175,7 +178,8 @@ export const serviceCatalog: Service[] = [
     durationMinutes: 60,
     price: { amount: 80, currencyCode: "USD" },
     imageUrl: "/services/aromatherapy-experience.webp",
-    imageAlt: "Essential oils and botanicals prepared for an aromatherapy treatment",
+    imageAlt:
+      "Essential oils and botanicals prepared for an aromatherapy treatment",
     featured: false,
     active: true,
   },
@@ -189,7 +193,8 @@ export const serviceCatalog: Service[] = [
     durationMinutes: 60,
     price: { amount: 70, currencyCode: "USD" },
     imageUrl: "/services/body-renewal-treatment.webp",
-    imageAlt: "A therapist exfoliating a client's forearm during a body renewal treatment",
+    imageAlt:
+      "A therapist exfoliating a client's forearm during a body renewal treatment",
     featured: false,
     active: true,
   },

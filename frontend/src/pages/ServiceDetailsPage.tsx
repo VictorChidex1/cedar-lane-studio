@@ -1,18 +1,20 @@
-import { Clock3 } from 'lucide-react'
-import { Link, useParams } from 'react-router'
-import { NotFoundPage } from './NotFoundPage'
-import { formatDuration, formatPrice } from '../lib/formatters'
-import { getServiceBySlug } from '../features/services/serviceCatalog'
+import { Clock3 } from "lucide-react";
+import { Link, useParams } from "react-router";
+import { NotFoundPage } from "./NotFoundPage";
+import { formatDuration, formatPrice } from "../lib/formatters";
+import { getServiceBySlug } from "../features/services/serviceCatalog";
 
 export function ServiceDetailsPage() {
-  const { serviceSlug } = useParams()
-  const service = getServiceBySlug(serviceSlug)
+  const { serviceSlug } = useParams();
+  const service = getServiceBySlug(serviceSlug);
 
-  if (!service) return <NotFoundPage />
+  if (!service) return <NotFoundPage />;
 
   return (
     <div className="page-content service-detail-page">
-      <Link className="service-back-link" to="/services">← All services</Link>
+      <Link className="service-back-link" to="/services">
+        ← All services
+      </Link>
       <article className="service-detail surface-card">
         <div className="service-detail__image-wrap">
           <img src={service.imageUrl} alt={service.imageAlt} />
@@ -22,16 +24,28 @@ export function ServiceDetailsPage() {
           <h1>{service.name}</h1>
           <p className="service-detail__description">{service.description}</p>
           <div className="service-detail__facts">
-            <span><Clock3 aria-hidden="true" size={17} /> {formatDuration(service.durationMinutes)}</span>
-            <strong>{formatPrice(service.price.amount, service.price.currencyCode)}</strong>
+            <span>
+              <Clock3 aria-hidden="true" size={17} />{" "}
+              {formatDuration(service.durationMinutes)}
+            </span>
+            <strong>
+              {formatPrice(service.price.amount, service.price.currencyCode)}
+            </strong>
           </div>
           {service.active ? (
-            <Link className="button button--primary" to={`/booking?serviceId=${service.id}`}>Book this service <span aria-hidden="true">↗</span></Link>
+            <Link
+              className="button button--primary"
+              to={`/booking?serviceId=${service.id}`}
+            >
+              Book this service <span aria-hidden="true">↗</span>
+            </Link>
           ) : (
-            <p className="service-unavailable" role="status">This service is not currently available to book.</p>
+            <p className="service-unavailable" role="status">
+              This service is not currently available to book.
+            </p>
           )}
         </div>
       </article>
     </div>
-  )
+  );
 }

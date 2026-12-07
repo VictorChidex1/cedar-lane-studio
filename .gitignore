@@ -1,7 +1,10 @@
 node_modules/
+.vercel/
 frontend/dist/
 functions/lib/
 .firebase/
+/.agents/
+/opencode.json
 .firebase-debug.log
 firebase-debug.log
 *.local
