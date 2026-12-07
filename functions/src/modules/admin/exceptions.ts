@@ -3,6 +3,11 @@ import { SLOT_STEP_MINUTES, STUDIO_TIME_ZONE } from "../../config/booking.js";
 import { db } from "../../shared/firebase.js";
 import { BookingError } from "../../shared/errors.js";
 import { addDays, compareDateKeys, toDateKey, zonedTimeToDate } from "../../shared/time.js";
+import {
+  requireClockTime,
+  requireDateKey,
+  requireOneOf,
+} from "../../shared/validation.js";
 
 export const EXCEPTION_TYPES = [
   "annual-leave",
@@ -37,19 +42,9 @@ export type ScheduleExceptionInput = {
 const MAX_RANGE_DAYS = 31;
 
 function parseClock(value: string, field: string): number {
-  if (!/^\d{2}:\d{2}$/.test(value)) {
-    throw new BookingError("invalid-argument", `${field} must use HH:MM.`);
-  }
-  const [hour, minute] = value.split(":").map(Number);
-  if (hour > 23 || minute > 59) {
-    throw new BookingError("invalid-argument", `${field} is not a valid time.`);
-  }
-  const total = hour * 60 + minute;
-  if (total % SLOT_STEP_MINUTES !== 0) {
-    throw new BookingError("invalid-argument", `${field} must use ${SLOT_STEP_MINUTES}-minute steps.`);
-  }
-  return total;
+  return requireClockTime(value, field, SLOT_STEP_MINUTES);
 }
+
 
 function toDto(
   id: string,
@@ -114,17 +109,10 @@ export async function saveExceptions(
   if (!input.staffId) {
     throw new BookingError("invalid-argument", "A team member is required.");
   }
-  if (!EXCEPTION_TYPES.includes(input.type as ExceptionType)) {
-    throw new BookingError("invalid-argument", "Choose a valid exception type.");
-  }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.fromDate)) {
-    throw new BookingError("invalid-argument", "Start date must use YYYY-MM-DD.");
-  }
+  requireOneOf(input.type, EXCEPTION_TYPES, "Exception type");
+  requireDateKey(input.fromDate, "Start date");
 
-  const toDate = input.toDate ?? input.fromDate;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(toDate)) {
-    throw new BookingError("invalid-argument", "End date must use YYYY-MM-DD.");
-  }
+  const toDate = requireDateKey(input.toDate ?? input.fromDate, "End date");
   if (compareDateKeys(input.fromDate, toDate) > 0) {
     throw new BookingError("invalid-argument", "The end date must not be before the start date.");
   }

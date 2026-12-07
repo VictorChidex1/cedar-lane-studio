@@ -35,6 +35,10 @@ describe('requireAdmin', () => {
       uid: 'admin_1',
       token: { admin: true, email: 'admin@example.com' },
     })
-    expect(caller).toEqual({ uid: 'admin_1', email: 'admin@example.com' })
+    expect(caller).toEqual({
+      uid: 'admin_1',
+      email: 'admin@example.com',
+      isAdmin: true,
+    })
   })
 })

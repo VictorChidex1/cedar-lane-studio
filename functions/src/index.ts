@@ -1,28 +1,35 @@
-import { HttpsError, onCall } from "firebase-functions/v2/https";
-import { logger } from "firebase-functions/logger";
+import { onCall } from "firebase-functions/v2/https";
+import { logAdminAction } from "./shared/audit.js";
+import { adminCall, publicCall, userCall } from "./shared/callable.js";
+
 import {
   adminGetAppointment as getAdminAppointmentRecord,
   adminListAppointments as listAdminAppointments,
+  type AdminAppointmentSummary,
 } from "./modules/admin/appointments.js";
 import {
   adminListExceptions as listExceptionsForAdmin,
   deleteException as deleteExceptionRecord,
   saveExceptions as saveExceptionRecords,
+  type ScheduleExceptionDto,
   type ScheduleExceptionInput,
 } from "./modules/admin/exceptions.js";
-import { getAdminOverview as buildAdminOverview } from "./modules/admin/overview.js";
+import { getAdminOverview as buildAdminOverview, type AdminOverview } from "./modules/admin/overview.js";
 import {
   adminListSchedules as listSchedules,
   saveWorkingHours as saveSchedule,
+  type ScheduleDto,
   type WorkingHoursInput,
 } from "./modules/admin/schedules.js";
 import {
+  adminGetService as getServiceRecord,
   adminListServices as listAllServices,
   saveService as saveServiceRecord,
   setServiceActive as setServiceActiveRecord,
   type ServiceInput,
 } from "./modules/admin/services.js";
 import {
+  adminGetStaff as getStaffRecord,
   adminListStaff as listAllStaff,
   saveStaff as saveStaffRecord,
   setStaffActive as setStaffActiveRecord,
@@ -33,12 +40,16 @@ import {
   createAppointment as createAppointmentFor,
   listMyAppointments as listAppointmentsFor,
   reassignAppointment as reassignAppointmentFor,
+  type AppointmentDto,
 } from "./modules/appointments/service.js";
-import { getAvailability as calculateAvailability } from "./modules/availability/service.js";
-import { listServices as listActiveServices } from "./modules/services/repository.js";
-import { listStaff as listActiveStaff } from "./modules/staff/repository.js";
-import { requireAdmin } from "./shared/auth.js";
-import { BookingError } from "./shared/errors.js";
+import {
+  getAvailability as calculateAvailability,
+  type AvailabilityInput,
+  type AvailabilityResult,
+} from "./modules/availability/service.js";
+import { listServices as listActiveServices, type ServiceDto } from "./modules/services/repository.js";
+import { listStaff as listActiveStaff, type StaffDto } from "./modules/staff/repository.js";
+import { ensureUserProfile as ensureProfile, type UserProfile } from "./modules/users/service.js";
 
 const CALLABLE_OPTIONS = {
   region: "us-central1",
@@ -46,323 +57,265 @@ const CALLABLE_OPTIONS = {
   maxInstances: 10,
 } as const;
 
-const ERROR_CODES = {
-  unauthenticated: "unauthenticated",
-  "invalid-argument": "invalid-argument",
-  "not-found": "not-found",
-  "permission-denied": "permission-denied",
-  "failed-precondition": "failed-precondition",
-  "already-exists": "already-exists",
-  unavailable: "aborted",
-} as const;
+// --- Public catalogue -------------------------------------------------------
 
-/**
- * Firestore reports a missing or still-building index as FAILED_PRECONDITION
- * with this wording. It is transient, so the caller gets a retryable message
- * instead of a bare 500.
- */
-function isIndexNotReady(error: unknown): boolean {
-  const message = error instanceof Error ? error.message : "";
-  return /requires an index|index is currently building/i.test(message);
-}
+export const listServices = onCall(
+  CALLABLE_OPTIONS,
+  publicCall<Record<string, never>, { services: ServiceDto[] }>(async () => ({
+    services: await listActiveServices(false),
+  })),
+);
 
-function translate(error: unknown): never {
-  if (error instanceof HttpsError) {
-    throw error;
-  }
+export const listStaff = onCall(
+  CALLABLE_OPTIONS,
+  publicCall<Record<string, never>, { staff: StaffDto[] }>(async () => ({
+    staff: await listActiveStaff(false),
+  })),
+);
 
-  if (error instanceof BookingError) {
-    throw new HttpsError(ERROR_CODES[error.code], error.message);
-  }
+export const getAvailability = onCall(
+  CALLABLE_OPTIONS,
+  publicCall<AvailabilityInput, AvailabilityResult>(async (input) =>
+    calculateAvailability(input),
+  ),
+);
 
-  if (isIndexNotReady(error)) {
-    logger.warn("firestore index not ready", {
-      message: error instanceof Error ? error.message : String(error),
+// --- Customer operations ----------------------------------------------------
+
+export const createAppointment = onCall(
+  CALLABLE_OPTIONS,
+  userCall<
+    { serviceId?: string; staffId?: string; startAt?: string; requestId?: string },
+    AppointmentDto
+  >(async (input, caller) =>
+    createAppointmentFor({
+      uid: caller.uid,
+      serviceId: input.serviceId ?? "",
+      staffId: input.staffId ?? "",
+      startAt: input.startAt ?? "",
+      requestId: input.requestId,
+    }),
+  ),
+);
+
+export const listMyAppointments = onCall(
+  CALLABLE_OPTIONS,
+  userCall<Record<string, never>, { appointments: AppointmentDto[] }>(
+    async (_input, caller) => ({
+      appointments: await listAppointmentsFor(caller.uid),
+    }),
+  ),
+);
+
+export const cancelAppointment = onCall(
+  CALLABLE_OPTIONS,
+  userCall<{ appointmentId?: string }, AppointmentDto>(async (input, caller) =>
+    cancelAppointmentFor({
+      uid: caller.uid,
+      isAdmin: caller.isAdmin,
+      appointmentId: input.appointmentId ?? "",
+    }),
+  ),
+);
+
+export const ensureUserProfile = onCall(
+  CALLABLE_OPTIONS,
+  userCall<{ name?: string }, UserProfile>(async (input, caller) =>
+    ensureProfile({
+      uid: caller.uid,
+      email: caller.email,
+      name: input.name,
+    }),
+  ),
+);
+
+// --- Administrator: overview and catalogue ---------------------------------
+
+export const getAdminOverview = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<Record<string, never>, AdminOverview>(async () => buildAdminOverview()),
+);
+
+export const adminListServices = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<Record<string, never>, { services: ServiceDto[] }>(async () => ({
+    services: await listAllServices(),
+  })),
+);
+
+export const adminGetService = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<{ serviceId?: string }, ServiceDto>(async (input) =>
+    getServiceRecord(input.serviceId ?? ""),
+  ),
+);
+
+export const adminSaveService = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<ServiceInput, ServiceDto>(async (input, caller) => {
+    const saved = await saveServiceRecord(input);
+    logAdminAction(caller, "service.save", {
+      serviceId: saved.id,
+      name: saved.name,
+      active: saved.active,
     });
-    throw new HttpsError(
-      "unavailable",
-      "The studio is still being set up. Please try again in a minute.",
+    return saved;
+  }),
+);
+
+export const adminSetServiceActive = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<{ serviceId?: string; isActive?: boolean }, ServiceDto>(async (input, caller) => {
+    const saved = await setServiceActiveRecord(
+      input.serviceId ?? "",
+      input.isActive === true,
     );
-  }
-
-  // Anything unmapped is a real defect: keep the detail in Cloud Logging and
-  // give the browser a stable message instead of a 500 with a stack trace.
-  logger.error("unhandled booking error", {
-    message: error instanceof Error ? error.message : String(error),
-    stack: error instanceof Error ? error.stack : undefined,
-  });
-  throw new HttpsError("internal", "Something went wrong. Please try again.");
-}
-
-function requireUid(auth: { uid: string } | undefined): string {
-  if (!auth?.uid) {
-    throw new HttpsError("unauthenticated", "Sign in to continue.");
-  }
-  return auth.uid;
-}
-
-export const getAvailability = onCall(CALLABLE_OPTIONS, async (request) => {
-  const data = (request.data ?? {}) as {
-    serviceId?: string;
-    staffId?: string;
-    fromDate?: string;
-    toDate?: string;
-  };
-
-  try {
-    return await calculateAvailability({
-      serviceId: data.serviceId ?? "",
-      staffId: data.staffId ?? "",
-      fromDate: data.fromDate,
-      toDate: data.toDate,
+    logAdminAction(caller, "service.setActive", {
+      serviceId: saved.id,
+      active: saved.active,
     });
-  } catch (error) {
-    return translate(error);
-  }
-});
+    return saved;
+  }),
+);
 
-export const createAppointment = onCall(CALLABLE_OPTIONS, async (request) => {
-  const uid = requireUid(request.auth);
-  const data = (request.data ?? {}) as {
-    serviceId?: string;
-    staffId?: string;
-    startAt?: string;
-    requestId?: string;
-  };
+export const adminListStaff = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<Record<string, never>, { staff: StaffDto[] }>(async () => ({
+    staff: await listAllStaff(),
+  })),
+);
 
-  try {
-    return await createAppointmentFor({
-      uid,
-      serviceId: data.serviceId ?? "",
-      staffId: data.staffId ?? "",
-      startAt: data.startAt ?? "",
-      requestId: data.requestId,
+export const adminGetStaff = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<{ staffId?: string }, StaffDto>(async (input) =>
+    getStaffRecord(input.staffId ?? ""),
+  ),
+);
+
+export const adminSaveStaff = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<StaffInput, StaffDto>(async (input, caller) => {
+    const saved = await saveStaffRecord(input);
+    logAdminAction(caller, "staff.save", {
+      staffId: saved.id,
+      name: saved.name,
+      active: saved.active,
+      services: saved.serviceIds.length,
     });
-  } catch (error) {
-    return translate(error);
-  }
-});
+    return saved;
+  }),
+);
 
-export const listMyAppointments = onCall(CALLABLE_OPTIONS, async (request) => {
-  const uid = requireUid(request.auth);
-
-  try {
-    const appointments = await listAppointmentsFor(uid);
-    return { appointments };
-  } catch (error) {
-    return translate(error);
-  }
-});
-
-export const cancelAppointment = onCall(CALLABLE_OPTIONS, async (request) => {
-  const uid = requireUid(request.auth);
-  const data = (request.data ?? {}) as { appointmentId?: string };
-
-  try {
-    return await cancelAppointmentFor({
-      uid,
-      isAdmin: request.auth?.token.admin === true,
-      appointmentId: data.appointmentId ?? "",
+export const adminSetStaffActive = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<{ staffId?: string; isActive?: boolean }, StaffDto>(async (input, caller) => {
+    const saved = await setStaffActiveRecord(input.staffId ?? "", input.isActive === true);
+    logAdminAction(caller, "staff.setActive", {
+      staffId: saved.id,
+      active: saved.active,
     });
-  } catch (error) {
-    return translate(error);
-  }
-});
+    return saved;
+  }),
+);
 
-// Public catalogue reads: the site no longer imports static service/staff data.
-export const listServices = onCall(CALLABLE_OPTIONS, async () => {
-  try {
-    return { services: await listActiveServices(false) };
-  } catch (error) {
-    return translate(error);
-  }
-});
+// --- Administrator: schedules ----------------------------------------------
 
-export const listStaff = onCall(CALLABLE_OPTIONS, async () => {
-  try {
-    return { staff: await listActiveStaff(false) };
-  } catch (error) {
-    return translate(error);
-  }
-});
+export const adminListSchedules = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<Record<string, never>, { schedules: ScheduleDto[] }>(async () => ({
+    schedules: await listSchedules(),
+  })),
+);
 
-// Administrator operations. Every one re-checks the admin claim server-side.
-export const getAdminOverview = onCall(CALLABLE_OPTIONS, async (request) => {
-  requireAdmin(request.auth);
+export const adminSaveWorkingHours = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<{ staffId?: string; workingHours?: WorkingHoursInput }, ScheduleDto>(
+    async (input, caller) => {
+      const saved = await saveSchedule(input.staffId ?? "", input.workingHours ?? {});
+      logAdminAction(caller, "schedule.save", { staffId: saved.staffId });
+      return saved;
+    },
+  ),
+);
 
-  try {
-    return await buildAdminOverview();
-  } catch (error) {
-    return translate(error);
-  }
-});
+export const adminListExceptions = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<
+    { staffId?: string; fromDate?: string; toDate?: string },
+    { exceptions: ScheduleExceptionDto[] }
+  >(async (input) => ({
+    exceptions: await listExceptionsForAdmin({
+      staffId: input.staffId,
+      fromDate: input.fromDate,
+      toDate: input.toDate,
+    }),
+  })),
+);
 
-export const adminListServices = onCall(CALLABLE_OPTIONS, async (request) => {
-  requireAdmin(request.auth);
+export const adminSaveExceptions = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<ScheduleExceptionInput, { exceptions: ScheduleExceptionDto[] }>(
+    async (input, caller) => {
+      const created = await saveExceptionRecords(input);
+      logAdminAction(caller, "scheduleException.save", {
+        staffId: input.staffId,
+        type: input.type,
+        fromDate: input.fromDate,
+        toDate: input.toDate ?? input.fromDate,
+        count: created.length,
+      });
+      return { exceptions: created };
+    },
+  ),
+);
 
-  try {
-    return { services: await listAllServices() };
-  } catch (error) {
-    return translate(error);
-  }
-});
+export const adminDeleteException = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<{ exceptionId?: string }, { id: string }>(async (input, caller) => {
+    const removed = await deleteExceptionRecord(input.exceptionId ?? "");
+    logAdminAction(caller, "scheduleException.delete", { exceptionId: removed.id });
+    return removed;
+  }),
+);
 
-export const adminSaveService = onCall(CALLABLE_OPTIONS, async (request) => {
-  requireAdmin(request.auth);
+// --- Administrator: appointments -------------------------------------------
 
-  try {
-    return await saveServiceRecord(request.data as ServiceInput);
-  } catch (error) {
-    return translate(error);
-  }
-});
+export const adminListAppointments = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<
+    { fromDate?: string; toDate?: string; staffId?: string; status?: string },
+    { appointments: AdminAppointmentSummary[] }
+  >(async (input) => ({
+    appointments: await listAdminAppointments({
+      fromDate: input.fromDate,
+      toDate: input.toDate,
+      staffId: input.staffId,
+      status: input.status,
+    }),
+  })),
+);
 
-export const adminSetServiceActive = onCall(CALLABLE_OPTIONS, async (request) => {
-  requireAdmin(request.auth);
-  const data = (request.data ?? {}) as { serviceId?: string; isActive?: boolean };
+export const adminGetAppointment = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<{ appointmentId?: string }, AdminAppointmentSummary>(async (input) =>
+    getAdminAppointmentRecord(input.appointmentId ?? ""),
+  ),
+);
 
-  try {
-    return await setServiceActiveRecord(data.serviceId ?? "", data.isActive === true);
-  } catch (error) {
-    return translate(error);
-  }
-});
-
-export const adminListStaff = onCall(CALLABLE_OPTIONS, async (request) => {
-  requireAdmin(request.auth);
-
-  try {
-    return { staff: await listAllStaff() };
-  } catch (error) {
-    return translate(error);
-  }
-});
-
-export const adminSaveStaff = onCall(CALLABLE_OPTIONS, async (request) => {
-  requireAdmin(request.auth);
-
-  try {
-    return await saveStaffRecord(request.data as StaffInput);
-  } catch (error) {
-    return translate(error);
-  }
-});
-
-export const adminSetStaffActive = onCall(CALLABLE_OPTIONS, async (request) => {
-  requireAdmin(request.auth);
-  const data = (request.data ?? {}) as { staffId?: string; isActive?: boolean };
-
-  try {
-    return await setStaffActiveRecord(data.staffId ?? "", data.isActive === true);
-  } catch (error) {
-    return translate(error);
-  }
-});
-
-export const adminListSchedules = onCall(CALLABLE_OPTIONS, async (request) => {
-  requireAdmin(request.auth);
-
-  try {
-    return { schedules: await listSchedules() };
-  } catch (error) {
-    return translate(error);
-  }
-});
-
-export const adminSaveWorkingHours = onCall(CALLABLE_OPTIONS, async (request) => {
-  requireAdmin(request.auth);
-  const data = (request.data ?? {}) as { staffId?: string; workingHours?: WorkingHoursInput };
-
-  try {
-    return await saveSchedule(data.staffId ?? "", data.workingHours ?? {});
-  } catch (error) {
-    return translate(error);
-  }
-});
-
-export const adminListExceptions = onCall(CALLABLE_OPTIONS, async (request) => {
-  requireAdmin(request.auth);
-  const data = (request.data ?? {}) as { staffId?: string; fromDate?: string; toDate?: string };
-
-  try {
-    return {
-      exceptions: await listExceptionsForAdmin({
-        staffId: data.staffId,
-        fromDate: data.fromDate,
-        toDate: data.toDate,
-      }),
-    };
-  } catch (error) {
-    return translate(error);
-  }
-});
-
-export const adminSaveExceptions = onCall(CALLABLE_OPTIONS, async (request) => {
-  requireAdmin(request.auth);
-
-  try {
-    return { exceptions: await saveExceptionRecords(request.data as ScheduleExceptionInput) };
-  } catch (error) {
-    return translate(error);
-  }
-});
-
-export const adminDeleteException = onCall(CALLABLE_OPTIONS, async (request) => {
-  requireAdmin(request.auth);
-  const data = (request.data ?? {}) as { exceptionId?: string };
-
-  try {
-    return await deleteExceptionRecord(data.exceptionId ?? "");
-  } catch (error) {
-    return translate(error);
-  }
-});
-
-export const adminListAppointments = onCall(CALLABLE_OPTIONS, async (request) => {
-  requireAdmin(request.auth);
-  const data = (request.data ?? {}) as {
-    fromDate?: string;
-    toDate?: string;
-    staffId?: string;
-    status?: string;
-  };
-
-  try {
-    return {
-      appointments: await listAdminAppointments({
-        fromDate: data.fromDate,
-        toDate: data.toDate,
-        staffId: data.staffId,
-        status: data.status,
-      }),
-    };
-  } catch (error) {
-    return translate(error);
-  }
-});
-
-export const adminGetAppointment = onCall(CALLABLE_OPTIONS, async (request) => {
-  requireAdmin(request.auth);
-  const data = (request.data ?? {}) as { appointmentId?: string };
-
-  try {
-    return await getAdminAppointmentRecord(data.appointmentId ?? "");
-  } catch (error) {
-    return translate(error);
-  }
-});
-
-export const adminReassignAppointment = onCall(CALLABLE_OPTIONS, async (request) => {
-  const caller = requireAdmin(request.auth);
-  const data = (request.data ?? {}) as { appointmentId?: string; staffId?: string };
-
-  try {
-    return await reassignAppointmentFor({
-      appointmentId: data.appointmentId ?? "",
-      staffId: data.staffId ?? "",
-      actorUid: caller.uid,
-    });
-  } catch (error) {
-    return translate(error);
-  }
-});
+export const adminReassignAppointment = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<{ appointmentId?: string; staffId?: string }, AppointmentDto>(
+    async (input, caller) => {
+      const updated = await reassignAppointmentFor({
+        appointmentId: input.appointmentId ?? "",
+        staffId: input.staffId ?? "",
+        actorUid: caller.uid,
+      });
+      logAdminAction(caller, "appointment.reassign", {
+        appointmentId: updated.id,
+        staffId: updated.staffId,
+      });
+      return updated;
+    },
+  ),
+);

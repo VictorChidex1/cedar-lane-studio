@@ -81,3 +81,9 @@ export async function listServices(includeInactive: boolean): Promise<ServiceDto
     .filter((service) => includeInactive || service.active)
     .sort((a, b) => a.name.localeCompare(b.name));
 }
+
+export async function getServiceDto(serviceId: string): Promise<ServiceDto | undefined> {
+  const snapshot = await db.doc(`services/${serviceId}`).get();
+  if (!snapshot.exists) return undefined;
+  return toServiceDto(snapshot.id, snapshot.data() ?? {});
+}

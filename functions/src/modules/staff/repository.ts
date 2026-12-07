@@ -81,3 +81,9 @@ export function workingHoursFor(
   const hours = staff.workingHours[String(weekday)];
   return hours?.isWorking ? hours : undefined;
 }
+
+export async function getStaffDto(staffId: string): Promise<StaffDto | undefined> {
+  const snapshot = await db.doc(`staff/${staffId}`).get();
+  if (!snapshot.exists) return undefined;
+  return toStaffDto(snapshot.id, snapshot.data() ?? {});
+}

@@ -2,6 +2,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { SLOT_STEP_MINUTES } from "../../config/booking.js";
 import { db } from "../../shared/firebase.js";
 import { BookingError } from "../../shared/errors.js";
+import { requireMinuteOfDay } from "../../shared/validation.js";
 import type { WorkingHours } from "../staff/repository.js";
 
 const CLOSED: WorkingHours = { isWorking: false, startMinute: 0, endMinute: 0 };
@@ -37,15 +38,9 @@ function normalise(hours: Record<string, WorkingHours> | undefined): WorkingHour
 }
 
 function validateMinute(value: unknown, field: string): number {
-  const minute = Number(value);
-  if (!Number.isInteger(minute) || minute < 0 || minute > 1440) {
-    throw new BookingError("invalid-argument", `${field} must be a time between 00:00 and 24:00.`);
-  }
-  if (minute % SLOT_STEP_MINUTES !== 0) {
-    throw new BookingError("invalid-argument", `${field} must use ${SLOT_STEP_MINUTES}-minute steps.`);
-  }
-  return minute;
+  return requireMinuteOfDay(value, field, SLOT_STEP_MINUTES, true);
 }
+
 
 function validateWeek(hours: WorkingHoursInput): WorkingHoursInput {
   const result = normalise(hours);

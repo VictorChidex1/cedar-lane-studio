@@ -3,10 +3,13 @@ import { STUDIO_TIME_ZONE } from "../../config/booking.js";
 import { db } from "../../shared/firebase.js";
 import { BookingError } from "../../shared/errors.js";
 import { addDays, startOfZonedDay, toDateKey } from "../../shared/time.js";
+import { getCustomerIdentities } from "../users/service.js";
 
 export type AdminAppointmentSummary = {
   id: string;
   customerId: string;
+  customerName: string;
+  customerEmail: string;
   staffId: string;
   staffName: string;
   serviceId: string;
@@ -34,6 +37,8 @@ function toSummary(id: string, data: Record<string, unknown>): AdminAppointmentS
   return {
     id,
     customerId: String(data.customerId ?? ""),
+    customerName: "",
+    customerEmail: "",
     staffId: String(data.staffId ?? ""),
     staffName: String(staff.name ?? "Team member"),
     serviceId: String(data.serviceId ?? ""),
@@ -76,10 +81,20 @@ export async function adminListAppointments(input: {
     .limit(200)
     .get();
 
-  return snapshot.docs
+  const appointments = snapshot.docs
     .map((doc) => toSummary(doc.id, doc.data()))
     .filter((entry) => !input.staffId || entry.staffId === input.staffId)
     .filter((entry) => !input.status || entry.status === input.status);
+
+  const identities = await getCustomerIdentities(appointments.map((entry) => entry.customerId));
+  return appointments.map((entry) => {
+    const identity = identities.get(entry.customerId);
+    return {
+      ...entry,
+      customerName: identity?.name ?? "",
+      customerEmail: identity?.email ?? "",
+    };
+  });
 }
 
 export async function adminGetAppointment(
@@ -92,5 +107,12 @@ export async function adminGetAppointment(
   if (!snapshot.exists) {
     throw new BookingError("not-found", "That appointment could not be found.");
   }
-  return toSummary(snapshot.id, snapshot.data() ?? {});
+  const summary = toSummary(snapshot.id, snapshot.data() ?? {});
+  const identities = await getCustomerIdentities([summary.customerId]);
+  const identity = identities.get(summary.customerId);
+  return {
+    ...summary,
+    customerName: identity?.name ?? "",
+    customerEmail: identity?.email ?? "",
+  };
 }

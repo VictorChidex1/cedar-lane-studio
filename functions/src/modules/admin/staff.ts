@@ -2,7 +2,17 @@ import { FieldValue } from "firebase-admin/firestore";
 import { db } from "../../shared/firebase.js";
 import { BookingError } from "../../shared/errors.js";
 import { idFromSlug, slugify } from "../../shared/slug.js";
-import { listStaff, toStaffDto, type StaffDto, type WorkingHours } from "../staff/repository.js";
+import {
+  requireOptionalString,
+  requireString,
+} from "../../shared/validation.js";
+import {
+  getStaffDto,
+  listStaff,
+  toStaffDto,
+  type StaffDto,
+  type WorkingHours,
+} from "../staff/repository.js";
 
 export type StaffInput = {
   id?: string;
@@ -34,14 +44,9 @@ function defaultWorkingHours(): Record<string, WorkingHours> {
 }
 
 async function validate(input: StaffInput) {
-  const name = (input.name ?? "").trim();
-  if (name.length < 2 || name.length > 60) {
-    throw new BookingError("invalid-argument", "Name must be 2–60 characters.");
-  }
-  const role = (input.role ?? "").trim();
-  if (role.length < 2 || role.length > 60) {
-    throw new BookingError("invalid-argument", "Role must be 2–60 characters.");
-  }
+  const name = requireString(input.name, "Name", 2, 60);
+  const role = requireString(input.role, "Role", 2, 60);
+
   const specialties = (Array.isArray(input.specialties) ? input.specialties : [])
     .map((value) => String(value).trim())
     .filter(Boolean)
@@ -49,11 +54,10 @@ async function validate(input: StaffInput) {
   if (specialties.some((value) => value.length > 40)) {
     throw new BookingError("invalid-argument", "Each specialty must be 40 characters or fewer.");
   }
-  const bio = (input.bio ?? "").trim();
-  if (bio.length > 400) {
-    throw new BookingError("invalid-argument", "Bio must be 400 characters or fewer.");
-  }
-  const imageUrl = (input.imageUrl ?? "").trim();
+
+  const bio = requireOptionalString(input.bio, "Bio", 400);
+
+  const imageUrl = requireOptionalString(input.imageUrl, "Image URL", 500);
   if (imageUrl && !/^(\/|https?:\/\/)/.test(imageUrl)) {
     throw new BookingError("invalid-argument", "Image URL must be a path or an https URL.");
   }
@@ -73,6 +77,7 @@ async function validate(input: StaffInput) {
 
   return { name, role, specialties, bio, imageUrl, serviceIds };
 }
+
 
 export async function saveStaff(input: StaffInput): Promise<StaffDto> {
   const fields = await validate(input);
@@ -132,4 +137,11 @@ export async function setStaffActive(
 
 export async function adminListStaff(): Promise<StaffDto[]> {
   return listStaff(true);
+}
+
+export async function adminGetStaff(staffId: string): Promise<StaffDto> {
+  if (!staffId) throw new BookingError("invalid-argument", "A team member is required.");
+  const member = await getStaffDto(staffId);
+  if (!member) throw new BookingError("not-found", "That team member could not be found.");
+  return member;
 }
