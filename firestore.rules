@@ -1,7 +1,56 @@
 rules_version = '2';
 
+// Cedar Lane Studio — Firestore access policy.
+//
+// Every read and write goes through Cloud Functions using the Admin SDK, which
+// bypasses these rules. The browser never talks to Firestore directly, so this
+// policy is an explicit deny for every collection: the rules exist to guarantee
+// that no client can bypass the trusted backend, not to grant access.
+//
+// Do not add client access here without also adding the matching backend
+// authorisation tests. If a client-side read is ever genuinely required, scope
+// it to the owning user (`request.auth.uid == userId`) and review it like an
+// API endpoint.
+
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Customer and administrator profiles. Written only by ensureUserProfile and
+    // updateMyProfile; the role field mirrors a token claim.
+    match /users/{userId}/{document=**} {
+      allow read, write: if false;
+    }
+
+    // Service catalogue. Public reads are served by listServices.
+    match /services/{serviceId}/{document=**} {
+      allow read, write: if false;
+    }
+
+    // Staff records and their working hours.
+    match /staff/{staffId}/{document=**} {
+      allow read, write: if false;
+    }
+
+    // Appointments: the business commitment.
+    match /appointments/{appointmentId}/{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reservations: the concurrency-control documents that prevent double booking.
+    match /reservations/{reservationId}/{document=**} {
+      allow read, write: if false;
+    }
+
+    // Holidays, sickness and one-off unavailability.
+    match /scheduleExceptions/{exceptionId}/{document=**} {
+      allow read, write: if false;
+    }
+
+    // Asynchronous notification jobs.
+    match /notificationJobs/{jobId}/{document=**} {
+      allow read, write: if false;
+    }
+
+    // Anything added later is denied until a rule is written deliberately.
     match /{document=**} {
       allow read, write: if false;
     }

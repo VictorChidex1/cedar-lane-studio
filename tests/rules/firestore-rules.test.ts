@@ -49,9 +49,35 @@ describe('firestore security rules', () => {
       await assertFails(ref.delete())
     })
 
+    it(`denies anonymous collection queries on ${collection}`, async () => {
+      const db = env.unauthenticatedContext().firestore()
+      await assertFails(db.collection(collection).limit(1).get())
+    })
+
     it(`denies collection queries on ${collection}`, async () => {
       const db = env.authenticatedContext('rules-user', { admin: true }).firestore()
       await assertFails(db.collection(collection).limit(1).get())
+    })
+
+    it(`denies nested documents under ${collection}`, async () => {
+      const anonymous = env.unauthenticatedContext().firestore()
+      const signedIn = env.authenticatedContext('rules-user').firestore()
+
+      const anonymousNested = anonymous
+        .collection(collection)
+        .doc('rules-probe')
+        .collection('nested')
+        .doc('child')
+      await assertFails(anonymousNested.get())
+      await assertFails(anonymousNested.set({ probe: true }))
+
+      const signedInNested = signedIn
+        .collection(collection)
+        .doc('rules-probe')
+        .collection('nested')
+        .doc('child')
+      await assertFails(signedInNested.get())
+      await assertFails(signedInNested.set({ probe: true }))
     })
   }
 })
