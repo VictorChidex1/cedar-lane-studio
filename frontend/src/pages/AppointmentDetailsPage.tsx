@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ErrorState, LoadingState } from '../components/ui/StatusPanel'
-import { BookingApiError, cancelBooking } from '../lib/bookingApi'
-import { useMyAppointments } from '../features/booking/useMyAppointments'
+import type { Appointment } from '../features/booking/types'
+import { BookingApiError, cancelBooking, fetchAppointment } from '../lib/bookingApi'
+import { errorMessage } from '../lib/catalogApi'
 import {
   formatAppointmentDate,
   formatDuration,
@@ -12,10 +13,60 @@ import {
 
 export function AppointmentDetailsPage() {
   const { appointmentId } = useParams()
-  const { state, appointments, error, reload, setAppointments } = useMyAppointments()
+  const [appointment, setAppointment] = useState<Appointment | null>(null)
+  const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading')
+  const [error, setError] = useState('')
+  const [reloadToken, setReloadToken] = useState(0)
   const [confirming, setConfirming] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const [cancelError, setCancelError] = useState('')
+
+  useEffect(() => {
+    if (!appointmentId) {
+      setState('missing')
+      return
+    }
+
+    let active = true
+    setState('loading')
+    setError('')
+
+    fetchAppointment(appointmentId)
+      .then((result) => {
+        if (!active) return
+        setAppointment(result)
+        setState('ready')
+      })
+      .catch((cause) => {
+        if (!active) return
+        if (cause instanceof BookingApiError && cause.code === 'not-found') {
+          setState('missing')
+          return
+        }
+        setError(errorMessage(cause, 'We could not load this appointment.'))
+        setState('error')
+      })
+
+    return () => {
+      active = false
+    }
+  }, [appointmentId, reloadToken])
+
+  async function handleCancel() {
+    if (!appointment) return
+    setCancelling(true)
+    setCancelError('')
+
+    try {
+      await cancelBooking(appointment.id)
+      setAppointment({ ...appointment, status: 'cancelled', canCancel: false })
+      setConfirming(false)
+    } catch (cause) {
+      setCancelError(errorMessage(cause, 'We could not cancel this appointment.'))
+    } finally {
+      setCancelling(false)
+    }
+  }
 
   if (state === 'loading') {
     return (
@@ -30,16 +81,14 @@ export function AppointmentDetailsPage() {
       <div className="page-content">
         <ErrorState
           message={error}
-          onRetry={() => void reload()}
+          onRetry={() => setReloadToken((token) => token + 1)}
           title="We couldn’t load this appointment"
         />
       </div>
     )
   }
 
-  const appointment = appointments.find((entry) => entry.id === appointmentId)
-
-  if (!appointment) {
+  if (state === 'missing' || !appointment) {
     return (
       <div className="page-content">
         <p className="eyebrow">YOUR VISIT</p>
@@ -60,28 +109,6 @@ export function AppointmentDetailsPage() {
   const statusText =
     statusKey === 'cancelled' ? 'Cancelled' : statusKey === 'past' ? 'Past' : 'Confirmed'
 
-  async function handleCancel() {
-    if (!appointment) return
-    setCancelling(true)
-    setCancelError('')
-
-    try {
-      const updated = await cancelBooking(appointment.id)
-      setAppointments((current) =>
-        current.map((entry) => (entry.id === updated.id ? updated : entry)),
-      )
-      setConfirming(false)
-    } catch (cause) {
-      setCancelError(
-        cause instanceof BookingApiError
-          ? cause.message
-          : 'We could not cancel this appointment. Please try again.',
-      )
-    } finally {
-      setCancelling(false)
-    }
-  }
-
   return (
     <div className="page-content appointment-detail">
       <Link className="service-back-link" to="/appointments">
@@ -94,7 +121,8 @@ export function AppointmentDetailsPage() {
           <h1>{appointment.service.name}</h1>
           <p className="appointment-detail__when">
             {formatAppointmentDate(appointment.startAt, appointment.timeZone)} ·{' '}
-            {formatTime(appointment.startAt, appointment.timeZone)}–{formatTime(appointment.endAt, appointment.timeZone)}
+            {formatTime(appointment.startAt, appointment.timeZone)}–
+            {formatTime(appointment.endAt, appointment.timeZone)}
           </p>
         </div>
         <span className="appointment-status" data-status={statusKey}>

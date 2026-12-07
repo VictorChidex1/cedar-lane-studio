@@ -2677,3 +2677,14 @@
     grid-template-columns: 1fr auto;
   }
 }
+
+.admin-inline-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #5d685e;
+  font-size: 12px;
+  text-transform: capitalize;
+}

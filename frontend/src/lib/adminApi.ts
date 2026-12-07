@@ -149,6 +149,7 @@ export type AdminAppointment = {
   customerId: string
   customerName: string
   customerEmail: string
+  customerPhone: string
   staffId: string
   staffName: string
   serviceId: string
@@ -257,12 +258,14 @@ export type AdminNotification = {
   startAt?: string
 }
 
-export async function fetchAdminNotifications(): Promise<AdminNotification[]> {
-  const call = httpsCallable<Record<string, never>, { notifications: AdminNotification[] }>(
-    functions,
-    'adminListNotificationJobs',
-  )
-  return (await call({})).data.notifications
+export async function fetchAdminNotifications(
+  appointmentId?: string,
+): Promise<AdminNotification[]> {
+  const call = httpsCallable<
+    { appointmentId?: string },
+    { notifications: AdminNotification[] }
+  >(functions, 'adminListNotificationJobs')
+  return (await call(appointmentId ? { appointmentId } : {})).data.notifications
 }
 
 export async function retryAdminNotification(

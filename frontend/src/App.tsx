@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect } from 'react'
+import { lazy, Suspense, useLayoutEffect, type ComponentType, type LazyExoticComponent } from 'react'
 import './App.css'
 import './Services.css'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
@@ -11,28 +11,64 @@ import { ProfileSync } from './components/shared/ProfileSync'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { LoadingState } from './components/ui/StatusPanel'
-import { ServicesPage } from './pages/ServicesPage'
-import { ServiceDetailsPage } from './pages/ServiceDetailsPage'
-import { BookingPage } from './pages/BookingPage'
-import { BookingConfirmationPage } from './pages/BookingConfirmationPage'
-import { AppointmentsPage } from './pages/AppointmentsPage'
-import { AppointmentDetailsPage } from './pages/AppointmentDetailsPage'
-import { ProfilePage } from './pages/ProfilePage'
-import { AdminServicesPage } from './pages/AdminServicesPage'
-import { AdminDashboardPage } from './pages/AdminDashboardPage'
-import { AdminServiceFormPage } from './pages/AdminServiceFormPage'
-import { AdminStaffPage } from './pages/AdminStaffPage'
-import { AdminStaffFormPage } from './pages/AdminStaffFormPage'
-import { AdminSchedulesPage } from './pages/AdminSchedulesPage'
-import { AdminExceptionsPage } from './pages/AdminExceptionsPage'
-import { AdminAppointmentsPage } from './pages/AdminAppointmentsPage'
-import { AdminAppointmentDetailPage } from './pages/AdminAppointmentDetailPage'
-import { AdminNotificationsPage } from './pages/AdminNotificationsPage'
-import { AboutPage } from './pages/AboutPage'
-import { ContactPage } from './pages/ContactPage'
 
-const RouteGuard = lazy(() => import('./app/auth/RouteGuard').then((module) => ({ default: module.RouteGuard })))
-const AuthPage = lazy(() => import('./features/auth/AuthPage').then((module) => ({ default: module.AuthPage })))
+// Route-level code splitting: the public landing page should not download the
+// booking flow or the administrator workspace.
+function page<Module, Key extends keyof Module>(
+  loader: () => Promise<Module>,
+  key: Key,
+): LazyExoticComponent<ComponentType> {
+  return lazy(() => loader().then((module) => ({ default: module[key] as ComponentType })))
+}
+
+// These two take props, so they are declared without the helper to keep typing.
+const RouteGuard = lazy(() =>
+  import('./app/auth/RouteGuard').then((module) => ({ default: module.RouteGuard })),
+)
+const AuthPage = lazy(() =>
+  import('./features/auth/AuthPage').then((module) => ({ default: module.AuthPage })),
+)
+const ServicesPage = page(() => import('./pages/ServicesPage'), 'ServicesPage')
+const ServiceDetailsPage = page(() => import('./pages/ServiceDetailsPage'), 'ServiceDetailsPage')
+const BookingPage = page(() => import('./pages/BookingPage'), 'BookingPage')
+const BookingConfirmationPage = page(
+  () => import('./pages/BookingConfirmationPage'),
+  'BookingConfirmationPage',
+)
+const AppointmentsPage = page(() => import('./pages/AppointmentsPage'), 'AppointmentsPage')
+const AppointmentDetailsPage = page(
+  () => import('./pages/AppointmentDetailsPage'),
+  'AppointmentDetailsPage',
+)
+const ProfilePage = page(() => import('./pages/ProfilePage'), 'ProfilePage')
+const AboutPage = page(() => import('./pages/AboutPage'), 'AboutPage')
+const ContactPage = page(() => import('./pages/ContactPage'), 'ContactPage')
+
+const AdminDashboardPage = page(() => import('./pages/AdminDashboardPage'), 'AdminDashboardPage')
+const AdminServicesPage = page(() => import('./pages/AdminServicesPage'), 'AdminServicesPage')
+const AdminServiceFormPage = page(
+  () => import('./pages/AdminServiceFormPage'),
+  'AdminServiceFormPage',
+)
+const AdminStaffPage = page(() => import('./pages/AdminStaffPage'), 'AdminStaffPage')
+const AdminStaffFormPage = page(() => import('./pages/AdminStaffFormPage'), 'AdminStaffFormPage')
+const AdminSchedulesPage = page(() => import('./pages/AdminSchedulesPage'), 'AdminSchedulesPage')
+const AdminExceptionsPage = page(
+  () => import('./pages/AdminExceptionsPage'),
+  'AdminExceptionsPage',
+)
+const AdminAppointmentsPage = page(
+  () => import('./pages/AdminAppointmentsPage'),
+  'AdminAppointmentsPage',
+)
+const AdminAppointmentDetailPage = page(
+  () => import('./pages/AdminAppointmentDetailPage'),
+  'AdminAppointmentDetailPage',
+)
+const AdminNotificationsPage = page(
+  () => import('./pages/AdminNotificationsPage'),
+  'AdminNotificationsPage',
+)
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()

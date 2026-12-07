@@ -4,8 +4,10 @@ import { ErrorState, LoadingState } from '../components/ui/StatusPanel'
 import { useAdminStaff } from '../hooks/useAdmin'
 import {
   fetchAdminAppointment,
+  fetchAdminNotifications,
   reassignAdminAppointment,
   type AdminAppointment,
+  type AdminNotification,
 } from '../lib/adminApi'
 import { invalidateCachedPrefix } from '../lib/adminCache'
 import { errorMessage } from '../lib/catalogApi'
@@ -27,6 +29,7 @@ export function AdminAppointmentDetailPage() {
   const [confirmingCancel, setConfirmingCancel] = useState(false)
   const [reassignTo, setReassignTo] = useState('')
   const { staff } = useAdminStaff()
+  const [notification, setNotification] = useState<AdminNotification | null>(null)
 
   useEffect(() => {
     let active = true
@@ -50,6 +53,21 @@ export function AdminAppointmentDetailPage() {
       active = false
     }
   }, [appointmentId])
+
+  useEffect(() => {
+    if (!appointmentId) return
+
+    let active = true
+    fetchAdminNotifications(appointmentId)
+      .then((list) => {
+        if (active) setNotification(list[0] ?? null)
+      })
+      .catch(() => undefined)
+
+    return () => {
+      active = false
+    }
+  }, [appointmentId, appointment?.status, appointment?.staffId])
 
   function refreshCaches() {
     invalidateCachedPrefix('admin:appointments:')
@@ -160,6 +178,12 @@ export function AdminAppointmentDetailPage() {
               {appointment.customerEmail ? ` · ${appointment.customerEmail}` : ''}
             </dd>
           </div>
+          {appointment.customerPhone ? (
+            <div>
+              <dt>Phone</dt>
+              <dd>{appointment.customerPhone}</dd>
+            </div>
+          ) : null}
           {appointment.cancelledAt ? (
             <div>
               <dt>Cancelled</dt>
@@ -167,6 +191,24 @@ export function AdminAppointmentDetailPage() {
             </div>
           ) : null}
         </dl>
+      </section>
+
+      <section className="surface-card admin-panel" aria-labelledby="notification-heading">
+        <div className="admin-panel__header">
+          <h2 id="notification-heading">Notification</h2>
+        </div>
+        {notification ? (
+          <p className="admin-inline-note">
+            {notification.type.replaceAll('_', ' ')} ·{' '}
+            <span className="appointment-status" data-status={notification.status}>
+              {notification.status}
+            </span>{' '}
+            · attempts {notification.attempts}
+            {notification.lastError ? ` · ${notification.lastError}` : ''}
+          </p>
+        ) : (
+          <p className="admin-empty">No notification has been queued for this appointment.</p>
+        )}
       </section>
 
       {appointment.status === 'confirmed' ? (
