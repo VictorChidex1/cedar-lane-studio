@@ -15,6 +15,7 @@ import { ServiceDetailsPage } from './pages/ServiceDetailsPage'
 import { BookingPage } from './pages/BookingPage'
 import { AdminServicesPage } from './pages/AdminServicesPage'
 import { AboutPage } from './pages/AboutPage'
+import { ContactPage } from './components/home/ContactPage'
 
 const RouteGuard = lazy(() => import('./app/auth/RouteGuard').then((module) => ({ default: module.RouteGuard })))
 
@@ -35,7 +36,7 @@ function App() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<HomePage />} />
-        <Route path="contact" element={<PlaceholderPage eyebrow="CONTACT CEDAR LANE" title="We’re happy to help" description="Public contact details and enquiry options are being prepared for this prototype." />} />
+        <Route path="contact" element={<ContactPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="services" element={<ServicesPage />} />
         <Route path="services/:serviceSlug" element={<ServiceDetailsPage />} />

@@ -5,7 +5,7 @@ import { FAQAccordion } from './FAQAccordion'
 export function FAQSection() {
   return (
     <MotionConfig reducedMotion="user">
-      <section className="home-faq" aria-labelledby="home-faq-title">
+      <section id="faq" className="home-faq" aria-labelledby="home-faq-title">
         <div className="page-container home-faq__layout">
           <div className="home-faq__intro">
             <p className="eyebrow">GOOD TO KNOW</p>

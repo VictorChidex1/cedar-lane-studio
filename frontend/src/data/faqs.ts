@@ -68,6 +68,6 @@ export const faqs: Faq[] = [
     id: 'contact-cedar-lane',
     category: 'General information',
     question: 'How can I contact Cedar Lane Studio?',
-    answer: 'The Contact page is a placeholder in this prototype. Public contact details and an enquiry form have not been configured yet.',
+    answer: 'Visit the Contact page to find the studio address, call or email Cedar Lane, view the location map, and preview the enquiry form. Messages entered in the form are not sent or saved yet.',
   },
 ]

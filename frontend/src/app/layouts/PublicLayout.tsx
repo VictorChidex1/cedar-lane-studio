@@ -6,6 +6,7 @@ const publicLinks = [
   { to: '/', label: 'Home', end: true },
   { to: '/services', label: 'Services' },
   { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Contact' },
 ]
 const currentYear = new Date().getFullYear()
 
@@ -40,9 +41,33 @@ export function PublicLayout() {
       <main id="main-content"><Outlet /></main>
       <footer className="public-footer">
         <div className="page-container public-footer__inner">
-          <Brand compact />
-          <p>Thoughtful care, with a little room to breathe.</p>
-          <span>© {currentYear} Cedar Lane Studio</span>
+          <div className="public-footer__studio">
+            <Brand compact />
+            <p>Thoughtful care, with a little room to breathe.</p>
+            <span>Hair · Beauty · Wellbeing</span>
+          </div>
+          <nav className="public-footer__nav" aria-label="Explore Cedar Lane Studio">
+            <h2>Explore</h2>
+            <ul>
+              <li><Link to="/">Home</Link></li>
+              <li><Link to="/services">Services</Link></li>
+              <li><Link to="/about">Our story</Link></li>
+              <li><Link to="/#faq">Frequently asked questions</Link></li>
+              <li><Link to="/contact">Contact us</Link></li>
+            </ul>
+          </nav>
+          <nav className="public-footer__nav" aria-label="Your Cedar Lane account">
+            <h2>Your visit</h2>
+            <ul>
+              <li><Link to="/booking">Book an appointment</Link></li>
+              <li><Link to="/appointments">My appointments</Link></li>
+              <li><Link to="/login">Sign in</Link></li>
+            </ul>
+          </nav>
+          <div className="public-footer__bottom">
+            <span>© {currentYear} Cedar Lane Studio</span>
+            <span>Care, at your own pace.</span>
+          </div>
         </div>
       </footer>
     </div>
