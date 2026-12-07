@@ -66,13 +66,63 @@ function getAuthModePath(mode: AuthMode, next: string | null) {
   return `/${mode}${query}`;
 }
 
+type PasswordInputProps = {
+  autoComplete: string;
+  id: string;
+  label: string;
+  minLength?: number;
+  name: string;
+  placeholder: string;
+  toggleNoun: string;
+};
+
+function PasswordInput({
+  autoComplete,
+  id,
+  label,
+  minLength,
+  name,
+  placeholder,
+  toggleNoun,
+}: PasswordInputProps) {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <>
+      <label htmlFor={id}>{label}</label>
+      <div className="auth-password-field">
+        <input
+          autoComplete={autoComplete}
+          id={id}
+          minLength={minLength}
+          name={name}
+          placeholder={placeholder}
+          required
+          type={visible ? "text" : "password"}
+        />
+        <button
+          aria-label={visible ? `Hide ${toggleNoun}` : `Show ${toggleNoun}`}
+          className="auth-password-field__toggle"
+          onClick={() => setVisible((current) => !current)}
+          type="button"
+        >
+          {visible ? (
+            <EyeOff aria-hidden="true" size={18} />
+          ) : (
+            <Eye aria-hidden="true" size={18} />
+          )}
+        </button>
+      </div>
+    </>
+  );
+}
+
 export function AuthPage({ mode }: AuthPageProps) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const [showResetForm, setShowResetForm] = useState(false);
   const [displayNameSaveFailed, setDisplayNameSaveFailed] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -310,44 +360,26 @@ export function AuthPage({ mode }: AuthPageProps) {
               type="email"
             />
 
-            <label htmlFor="auth-password">Password</label>
-            <div className="auth-password-field">
-              <input
-                autoComplete={isRegistering ? "new-password" : "current-password"}
-                id="auth-password"
-                minLength={isRegistering ? 8 : undefined}
-                name="password"
-                placeholder={isRegistering ? "At least 8 characters" : "Your password"}
-                required
-                type={showPassword ? "text" : "password"}
-              />
-              <button
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="auth-password-field__toggle"
-                onClick={() => setShowPassword((visible) => !visible)}
-                type="button"
-              >
-                {showPassword ? (
-                  <EyeOff aria-hidden="true" size={18} />
-                ) : (
-                  <Eye aria-hidden="true" size={18} />
-                )}
-              </button>
-            </div>
+            <PasswordInput
+              autoComplete={isRegistering ? "new-password" : "current-password"}
+              id="auth-password"
+              label="Password"
+              minLength={isRegistering ? 8 : undefined}
+              name="password"
+              placeholder={isRegistering ? "At least 8 characters" : "Your password"}
+              toggleNoun="password"
+            />
 
             {isRegistering ? (
-              <>
-                <label htmlFor="auth-confirm-password">Confirm password</label>
-                <input
-                  autoComplete="new-password"
-                  id="auth-confirm-password"
-                  minLength={8}
-                  name="confirmPassword"
-                  placeholder="Enter your password again"
-                  required
-                  type="password"
-                />
-              </>
+              <PasswordInput
+                autoComplete="new-password"
+                id="auth-confirm-password"
+                label="Confirm password"
+                minLength={8}
+                name="confirmPassword"
+                placeholder="Enter your password again"
+                toggleNoun="confirm password"
+              />
             ) : null}
 
             {errorMessage ? (
