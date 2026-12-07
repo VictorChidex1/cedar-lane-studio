@@ -1,4 +1,5 @@
 import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { logger } from "firebase-functions/logger";
 import {
   cancelAppointment as cancelAppointmentFor,
   createAppointment as createAppointmentFor,
@@ -22,11 +23,42 @@ const ERROR_CODES = {
   unavailable: "aborted",
 } as const;
 
+/**
+ * Firestore reports a missing or still-building index as FAILED_PRECONDITION
+ * with this wording. It is transient, so the caller gets a retryable message
+ * instead of a bare 500.
+ */
+function isIndexNotReady(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : "";
+  return /requires an index|index is currently building/i.test(message);
+}
+
 function translate(error: unknown): never {
+  if (error instanceof HttpsError) {
+    throw error;
+  }
+
   if (error instanceof BookingError) {
     throw new HttpsError(ERROR_CODES[error.code], error.message);
   }
-  throw error;
+
+  if (isIndexNotReady(error)) {
+    logger.warn("firestore index not ready", {
+      message: error instanceof Error ? error.message : String(error),
+    });
+    throw new HttpsError(
+      "unavailable",
+      "The studio is still being set up. Please try again in a minute.",
+    );
+  }
+
+  // Anything unmapped is a real defect: keep the detail in Cloud Logging and
+  // give the browser a stable message instead of a 500 with a stack trace.
+  logger.error("unhandled booking error", {
+    message: error instanceof Error ? error.message : String(error),
+    stack: error instanceof Error ? error.stack : undefined,
+  });
+  throw new HttpsError("internal", "Something went wrong. Please try again.");
 }
 
 function requireUid(auth: { uid: string } | undefined): string {
