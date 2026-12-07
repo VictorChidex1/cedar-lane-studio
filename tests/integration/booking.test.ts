@@ -64,6 +64,8 @@ beforeAll(async () => {
     category: 'Test',
     durationMinutes: 60,
     price: { amount: 50, currencyCode: 'USD' },
+    imageUrl: '/services/test-booking.webp',
+    imageAlt: 'Booking test service',
     isActive: true,
   })
   await db.doc(`staff/${STAFF_ID}`).set({
@@ -78,6 +80,12 @@ beforeAll(async () => {
 afterAll(async () => {
   await clearAppointmentsFor(CUSTOMER_A)
   await clearAppointmentsFor(CUSTOMER_B)
+  const jobs = await db
+    .collection('notificationJobs')
+    .where('recipientId', 'in', [CUSTOMER_A, CUSTOMER_B])
+    .get()
+    .catch(() => null)
+  for (const job of jobs?.docs ?? []) await job.ref.delete().catch(() => {})
   await db.doc(`services/${SERVICE_ID}`).delete().catch(() => {})
   await db.doc(`staff/${STAFF_ID}`).delete().catch(() => {})
 })
@@ -146,6 +154,8 @@ describe('booking integrity', () => {
     })
 
     expect(second.id).toBe(first.id)
+    expect(first.service.imageUrl).toBe('/services/test-booking.webp')
+    expect(first.service.imageAlt).toBe('Booking test service')
     const appointments = await db
       .collection('appointments')
       .where('customerId', '==', CUSTOMER_A)

@@ -4,6 +4,8 @@ export type AppointmentService = {
   name: string;
   durationMinutes: number;
   price: { amount: number; currencyCode: string };
+  imageUrl: string;
+  imageAlt: string;
 };
 
 export type AppointmentStaff = {

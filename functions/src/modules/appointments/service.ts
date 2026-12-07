@@ -43,6 +43,8 @@ export type AppointmentDto = {
     name: string;
     durationMinutes: number;
     price: { amount: number; currencyCode: string };
+    imageUrl: string;
+    imageAlt: string;
   };
   staff: { name: string; role: string };
   canCancel: boolean;
@@ -56,7 +58,7 @@ function toDto(id: string, data: DocumentData, now: Date): AppointmentDto {
   const start = (data.startAt as Timestamp).toDate();
   const end = (data.endAt as Timestamp).toDate();
   const status = data.status as AppointmentStatus;
-  const snapshot = (data.serviceSnapshot ?? {}) as AppointmentDto["service"];
+  const snapshot = (data.serviceSnapshot ?? {}) as Partial<AppointmentDto["service"]>;
   const staffSnapshot = (data.staffSnapshot ?? {}) as AppointmentDto["staff"];
   const deadline =
     start.getTime() - CUSTOMER_CANCELLATION_CUTOFF_MINUTES * 60000;
@@ -69,7 +71,16 @@ function toDto(id: string, data: DocumentData, now: Date): AppointmentDto {
     startAt: start.toISOString(),
     endAt: end.toISOString(),
     status,
-    service: snapshot,
+    service: {
+      name: String(snapshot.name ?? ""),
+      durationMinutes: Number(snapshot.durationMinutes ?? 0),
+      price: {
+        amount: Number(snapshot.price?.amount ?? 0),
+        currencyCode: String(snapshot.price?.currencyCode ?? "USD"),
+      },
+      imageUrl: String(snapshot.imageUrl ?? ""),
+      imageAlt: String(snapshot.imageAlt ?? ""),
+    },
     staff: staffSnapshot,
     canCancel: status === "confirmed" && now.getTime() <= deadline,
     cancellationDeadline: new Date(deadline).toISOString(),
@@ -263,6 +274,8 @@ export async function createAppointment(
       name: service.name,
       durationMinutes: service.durationMinutes,
       price: service.price,
+      imageUrl: service.imageUrl,
+      imageAlt: service.imageAlt,
     };
     const staffSnapshot = { name: staff.name, role: staff.role };
 
