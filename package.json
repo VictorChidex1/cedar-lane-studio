@@ -1,0 +1,18 @@
+{
+  "name": "cedar-lane-studio",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["frontend", "functions"],
+  "scripts": {
+    "dev": "npm run dev --workspace frontend",
+    "build": "npm run build --workspace frontend && npm run build --workspace functions",
+    "lint": "oxlint",
+    "typecheck": "npm run typecheck --workspace frontend && npm run typecheck --workspace functions",
+    "emulators": "firebase emulators:start --project demo-cedar-lane-studio",
+    "emulators:only": "firebase emulators:start --project demo-cedar-lane-studio --only auth,firestore,functions,hosting"
+  },
+  "devDependencies": {
+    "firebase-tools": "^15.7.0",
+    "oxlint": "^1.96.0"
+  }
+}

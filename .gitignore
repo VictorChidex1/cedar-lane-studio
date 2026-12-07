@@ -1,0 +1,14 @@
+node_modules/
+frontend/dist/
+functions/lib/
+.firebase/
+.firebase-debug.log
+firebase-debug.log
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
