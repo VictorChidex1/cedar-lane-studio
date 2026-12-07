@@ -56,7 +56,12 @@ import {
 } from "./modules/availability/service.js";
 import { listServices as listActiveServices, type ServiceDto } from "./modules/services/repository.js";
 import { listStaff as listActiveStaff, type StaffDto } from "./modules/staff/repository.js";
-import { ensureUserProfile as ensureProfile, type UserProfile } from "./modules/users/service.js";
+import {
+  ensureUserProfile as ensureProfile,
+  getUserProfile as readUserProfile,
+  updateUserProfile as writeUserProfile,
+  type UserProfile,
+} from "./modules/users/service.js";
 import { processNotificationJob as runNotificationJob } from "./modules/notifications/worker.js";
 
 const CALLABLE_OPTIONS = {
@@ -141,6 +146,25 @@ export const ensureUserProfile = onCall(
       email: caller.email,
       name: input.name,
       isAdmin: caller.isAdmin,
+    }),
+  ),
+);
+
+export const getMyProfile = onCall(
+  CALLABLE_OPTIONS,
+  userCall<Record<string, never>, UserProfile>(async (_input, caller) =>
+    readUserProfile({ uid: caller.uid, email: caller.email }),
+  ),
+);
+
+export const updateMyProfile = onCall(
+  CALLABLE_OPTIONS,
+  userCall<{ name?: string; phone?: string }, UserProfile>(async (input, caller) =>
+    writeUserProfile({
+      uid: caller.uid,
+      email: caller.email,
+      name: input.name ?? "",
+      phone: input.phone,
     }),
   ),
 );
