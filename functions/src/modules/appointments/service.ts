@@ -19,10 +19,11 @@ import { addDays, getZonedParts, toDateKey } from "../../shared/time.js";
 import { createNotificationJob } from "../notifications/jobs.js";
 import { requiredIntervals, reservationId } from "../reservations/id.js";
 import { isFullDayException } from "../schedules/repository.js";
-import { getService } from "../services/repository.js";
+import { serviceRef, toServiceRecord } from "../services/repository.js";
 import {
-  getStaff,
   isQualified,
+  staffRef,
+  toStaffRecord,
   workingHoursFor,
   type StaffRecord,
   type WorkingHours,
@@ -167,32 +168,6 @@ export async function createAppointment(
   const start = new Date(input.startAt);
   assertBookableWindow(start, now);
 
-  const [service, staff] = await Promise.all([
-    getService(input.serviceId),
-    getStaff(input.staffId),
-  ]);
-  if (!service || !service.isActive) {
-    throw new BookingError("not-found", "That service is not available.");
-  }
-  if (!staff || !staff.isActive) {
-    throw new BookingError("not-found", "That team member is not available.");
-  }
-  if (!isQualified(staff, service.id)) {
-    throw new BookingError(
-      "failed-precondition",
-      "That team member does not offer this service.",
-    );
-  }
-
-  assertWithinWorkingHours(staff, service.durationMinutes, start);
-
-  const endMs = start.getTime() + service.durationMinutes * 60000;
-  const intervals = requiredIntervals(start.getTime(), endMs, SLOT_STEP_MS);
-  const intervalRefs: DocumentReference[] = intervals.map((intervalStart) =>
-    db.doc(`reservations/${reservationId(staff.id, intervalStart)}`),
-  );
-  const dateKey = toDateKey(start, STUDIO_TIME_ZONE);
-
   const appointmentRef = input.requestId
     ? db.collection("appointments").doc(`apt_${input.uid}_${input.requestId}`)
     : db.collection("appointments").doc();
@@ -207,6 +182,43 @@ export async function createAppointment(
       // Idempotent replay of a request that already committed.
       return toDto(existing.id, data, now);
     }
+
+    // Everything the booking depends on is read inside the transaction, so a
+    // concurrent schedule or catalogue edit cannot be booked against stale data.
+    const serviceDoc = await transaction.get(serviceRef(input.serviceId));
+    const staffDoc = await transaction.get(staffRef(input.staffId));
+
+    if (!serviceDoc.exists) {
+      throw new BookingError("not-found", "That service is not available.");
+    }
+    if (!staffDoc.exists) {
+      throw new BookingError("not-found", "That team member is not available.");
+    }
+
+    const service = toServiceRecord(serviceDoc.id, serviceDoc.data() ?? {});
+    const staff = toStaffRecord(staffDoc.id, staffDoc.data() ?? {});
+
+    if (!service.isActive) {
+      throw new BookingError("not-found", "That service is not available.");
+    }
+    if (!staff.isActive) {
+      throw new BookingError("not-found", "That team member is not available.");
+    }
+    if (!isQualified(staff, service.id)) {
+      throw new BookingError(
+        "failed-precondition",
+        "That team member does not offer this service.",
+      );
+    }
+
+    assertWithinWorkingHours(staff, service.durationMinutes, start);
+
+    const endMs = start.getTime() + service.durationMinutes * 60000;
+    const intervals = requiredIntervals(start.getTime(), endMs, SLOT_STEP_MS);
+    const intervalRefs: DocumentReference[] = intervals.map((intervalStart) =>
+      db.doc(`reservations/${reservationId(staff.id, intervalStart)}`),
+    );
+    const dateKey = toDateKey(start, STUDIO_TIME_ZONE);
 
     const exceptionQuery = db
       .collection("scheduleExceptions")
@@ -397,11 +409,6 @@ export async function reassignAppointment(
     );
   }
 
-  const staff = await getStaff(input.staffId);
-  if (!staff || !staff.isActive || !staff.bookable) {
-    throw new BookingError("not-found", "That team member is not available.");
-  }
-
   const appointmentRef = db.doc(`appointments/${input.appointmentId}`);
 
   return db.runTransaction(async (transaction) => {
@@ -425,6 +432,15 @@ export async function reassignAppointment(
         "Past appointments cannot be reassigned.",
       );
     }
+    const staffDoc = await transaction.get(staffRef(input.staffId));
+    if (!staffDoc.exists) {
+      throw new BookingError("not-found", "That team member is not available.");
+    }
+    const staff = toStaffRecord(staffDoc.id, staffDoc.data() ?? {});
+    if (!staff.isActive || !staff.bookable) {
+      throw new BookingError("not-found", "That team member is not available.");
+    }
+
     if (String(data.staffId ?? "") === staff.id) {
       throw new BookingError(
         "invalid-argument",
@@ -498,11 +514,22 @@ export async function reassignAppointment(
     }
 
     // Only after the new intervals are confirmed free do we touch the old ones,
-    // so a failed reassignment leaves the appointment exactly as it was.
-    const previousReservationIds = Array.isArray(data.reservationIds)
-      ? (data.reservationIds as string[])
-      : [];
-    for (const id of previousReservationIds) {
+    // so a failed reassignment leaves the appointment exactly as it was. The set
+    // combines the stored ids with the deterministically derived ones, so a
+    // stale or missing reservationIds list cannot leave orphaned intervals.
+    const previousStaffId = String(data.staffId ?? "");
+    const previousEndMs = (data.endAt as Timestamp).toDate().getTime();
+    const staleIds = new Set<string>(
+      Array.isArray(data.reservationIds) ? (data.reservationIds as string[]) : [],
+    );
+    for (const intervalStart of requiredIntervals(
+      start.getTime(),
+      previousEndMs,
+      SLOT_STEP_MS,
+    )) {
+      staleIds.add(reservationId(previousStaffId, intervalStart));
+    }
+    for (const id of staleIds) {
       transaction.delete(db.doc(`reservations/${id}`));
     }
 
@@ -542,4 +569,33 @@ export async function reassignAppointment(
       now,
     );
   });
+}
+
+/**
+ * Customer-facing single read. A non-owner receives not-found rather than
+ * permission-denied so appointment ids cannot be probed for existence.
+ */
+export async function getMyAppointment(
+  uid: string,
+  appointmentId: string,
+  now: Date = new Date(),
+): Promise<AppointmentDto> {
+  if (!uid) {
+    throw new BookingError("unauthenticated", "Sign in to view this appointment.");
+  }
+  if (!appointmentId) {
+    throw new BookingError("invalid-argument", "An appointment is required.");
+  }
+
+  const snapshot = await db.doc(`appointments/${appointmentId}`).get();
+  if (!snapshot.exists) {
+    throw new BookingError("not-found", "That appointment could not be found.");
+  }
+
+  const data = snapshot.data() ?? {};
+  if (String(data.customerId ?? "") !== uid) {
+    throw new BookingError("not-found", "That appointment could not be found.");
+  }
+
+  return toDto(snapshot.id, data, now);
 }

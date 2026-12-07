@@ -47,12 +47,16 @@ export function toStaffDto(id: string, data: Record<string, unknown>): StaffDto 
   };
 }
 
-function toStaffRecord(id: string, data: Record<string, unknown>): StaffRecord {
+export function toStaffRecord(id: string, data: Record<string, unknown>): StaffRecord {
   return {
     ...toStaffDto(id, data),
     workingHours: (data.workingHours ?? {}) as Record<string, WorkingHours>,
     isActive: data.isActive === true,
   };
+}
+
+export function staffRef(staffId: string) {
+  return db.doc(`staff/${staffId}`);
 }
 
 export async function getStaff(staffId: string): Promise<StaffRecord | undefined> {

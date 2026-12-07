@@ -5,7 +5,7 @@ process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080'
 
 const { initializeApp, getApps } = await import('firebase-admin/app')
 const { getFirestore } = await import('firebase-admin/firestore')
-const { createAppointment, cancelAppointment, reassignAppointment } = await import(
+const { createAppointment, cancelAppointment, reassignAppointment, getMyAppointment } = await import(
   '../../functions/src/modules/appointments/service.js'
 )
 const { getAvailability } = await import('../../functions/src/modules/availability/service.js')
@@ -13,7 +13,7 @@ const { saveWorkingHours } = await import('../../functions/src/modules/admin/sch
 const { saveExceptions, deleteException } = await import(
   '../../functions/src/modules/admin/exceptions.js'
 )
-const { SLOT_STEP_MS, STUDIO_TIME_ZONE } = await import(
+const { STUDIO_TIME_ZONE } = await import(
   '../../functions/src/config/booking.js'
 )
 const { toDateKey, zonedTimeToDate } = await import('../../functions/src/shared/time.js')
@@ -25,6 +25,7 @@ const stamp = Date.now()
 const SERVICE_ID = `test_schedule_service_${stamp}`
 const STAFF_A = `test_schedule_a_${stamp}`
 const STAFF_B = `test_schedule_b_${stamp}`
+const STAFF_C = `test_schedule_c_${stamp}`
 const CUSTOMER = `test_schedule_customer_${stamp}`
 
 const openAllWeek = {}
@@ -35,9 +36,10 @@ for (let weekday = 0; weekday < 7; weekday += 1) {
 const createdAppointments: string[] = []
 const createdExceptions: string[] = []
 
-function slotIn(hoursAhead: number) {
-  const target = Date.now() + hoursAhead * 3600000
-  return new Date(Math.ceil(target / SLOT_STEP_MS) * SLOT_STEP_MS)
+/** A fixed studio-local hour a few days ahead, so tests never straddle midnight. */
+function middayIn(daysAhead: number, hour = 12) {
+  const key = toDateKey(new Date(Date.now() + daysAhead * 86400000), STUDIO_TIME_ZONE)
+  return zonedTimeToDate(key, hour * 60, STUDIO_TIME_ZONE)
 }
 
 async function bookAt(start: Date, staffId: string, requestId: string) {
@@ -65,11 +67,11 @@ beforeAll(async () => {
     featured: false,
     isActive: true,
   })
-  for (const staffId of [STAFF_A, STAFF_B]) {
+  for (const staffId of [STAFF_A, STAFF_B, STAFF_C]) {
     await db.doc(`staff/${staffId}`).set({
       name: `Schedule ${staffId === STAFF_A ? 'A' : 'B'} ${stamp}`,
       role: 'Tester',
-      serviceIds: [SERVICE_ID],
+      serviceIds: staffId === STAFF_C ? [] : [SERVICE_ID],
       specialties: ['Testing'],
       bio: 'Created by the schedule integration test.',
       imageUrl: '/team/test.webp',
@@ -101,6 +103,7 @@ afterAll(async () => {
   await db.doc(`services/${SERVICE_ID}`).delete().catch(() => {})
   await db.doc(`staff/${STAFF_A}`).delete().catch(() => {})
   await db.doc(`staff/${STAFF_B}`).delete().catch(() => {})
+  await db.doc(`staff/${STAFF_C}`).delete().catch(() => {})
 })
 
 describe('working hours', () => {
@@ -192,25 +195,29 @@ describe('schedule exceptions', () => {
 
 describe('administrator cancellation', () => {
   it('lets an admin cancel inside the customer window while the customer cannot', async () => {
-    const start = slotIn(4)
+    const start = middayIn(3, 14)
     const appointment = await bookAt(start, STAFF_A, `admin-cancel-${stamp}`)
+    // Pretend it is one hour before the appointment.
+    const nearStart = new Date(start.getTime() - 3600000)
 
     await expect(
-      cancelAppointment({ uid: CUSTOMER, isAdmin: false, appointmentId: appointment.id }),
+      cancelAppointment(
+        { uid: CUSTOMER, isAdmin: false, appointmentId: appointment.id },
+        nearStart,
+      ),
     ).rejects.toMatchObject({ code: 'failed-precondition' })
 
-    const cancelled = await cancelAppointment({
-      uid: 'test_admin',
-      isAdmin: true,
-      appointmentId: appointment.id,
-    })
+    const cancelled = await cancelAppointment(
+      { uid: 'test_admin', isAdmin: true, appointmentId: appointment.id },
+      nearStart,
+    )
     expect(cancelled.status).toBe('cancelled')
   })
 })
 
 describe('staff reassignment', () => {
   it('moves reservations to the new team member', async () => {
-    const start = slotIn(72)
+    const start = middayIn(3, 10)
     const appointment = await bookAt(start, STAFF_A, `reassign-ok-${stamp}`)
 
     const updated = await reassignAppointment({
@@ -234,7 +241,7 @@ describe('staff reassignment', () => {
   })
 
   it('fails without corrupting the appointment when the new member is already booked', async () => {
-    const start = slotIn(96)
+    const start = middayIn(4, 10)
     const appointment = await bookAt(start, STAFF_A, `reassign-conflict-a-${stamp}`)
     // Occupy the same slot for the other member.
     await bookAt(start, STAFF_B, `reassign-conflict-b-${stamp}`)
@@ -250,6 +257,65 @@ describe('staff reassignment', () => {
     const stored = await db.doc(`appointments/${appointment.id}`).get()
     expect(stored.data()?.staffId).toBe(STAFF_A)
     expect(stored.data()?.status).toBe('confirmed')
+
+    const reservations = await db
+      .collection('reservations')
+      .where('appointmentId', '==', appointment.id)
+      .get()
+    expect(reservations.size).toBe(4)
+    expect(reservations.docs.every((doc) => doc.data().staffId === STAFF_A)).toBe(true)
+  })
+})
+
+describe('retrieval and cancellation rules', () => {
+  it('returns the appointment to its owner and hides it from others', async () => {
+    const start = middayIn(5, 10)
+    const appointment = await bookAt(start, STAFF_A, `owner-${stamp}`)
+
+    const mine = await getMyAppointment(CUSTOMER, appointment.id)
+    expect(mine.id).toBe(appointment.id)
+
+    await expect(getMyAppointment('someone_else', appointment.id)).rejects.toMatchObject({
+      code: 'not-found',
+    })
+
+    await expect(getMyAppointment(CUSTOMER, 'missing-appointment')).rejects.toMatchObject({
+      code: 'not-found',
+    })
+  })
+
+  it('refuses a second cancellation of the same appointment', async () => {
+    const start = middayIn(5, 11)
+    const appointment = await bookAt(start, STAFF_A, `double-cancel-${stamp}`)
+
+    const first = await cancelAppointment({
+      uid: CUSTOMER,
+      isAdmin: false,
+      appointmentId: appointment.id,
+    })
+    expect(first.status).toBe('cancelled')
+
+    await expect(
+      cancelAppointment({ uid: CUSTOMER, isAdmin: false, appointmentId: appointment.id }),
+    ).rejects.toMatchObject({ code: 'failed-precondition' })
+  })
+})
+
+describe('reassignment rejection', () => {
+  it('refuses an unqualified member and leaves the appointment intact', async () => {
+    const start = middayIn(5, 12)
+    const appointment = await bookAt(start, STAFF_A, `reassign-unqualified-${stamp}`)
+
+    await expect(
+      reassignAppointment({
+        appointmentId: appointment.id,
+        staffId: STAFF_C,
+        actorUid: 'test_admin',
+      }),
+    ).rejects.toMatchObject({ code: 'failed-precondition' })
+
+    const stored = await db.doc(`appointments/${appointment.id}`).get()
+    expect(stored.data()?.staffId).toBe(STAFF_A)
 
     const reservations = await db
       .collection('reservations')

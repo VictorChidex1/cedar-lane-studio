@@ -38,6 +38,7 @@ import {
 import {
   cancelAppointment as cancelAppointmentFor,
   createAppointment as createAppointmentFor,
+  getMyAppointment as getMyAppointmentFor,
   listMyAppointments as listAppointmentsFor,
   reassignAppointment as reassignAppointmentFor,
   type AppointmentDto,
@@ -104,6 +105,13 @@ export const listMyAppointments = onCall(
     async (_input, caller) => ({
       appointments: await listAppointmentsFor(caller.uid),
     }),
+  ),
+);
+
+export const getMyAppointment = onCall(
+  CALLABLE_OPTIONS,
+  userCall<{ appointmentId?: string }, AppointmentDto>(async (input, caller) =>
+    getMyAppointmentFor(caller.uid, input.appointmentId ?? ""),
   ),
 );
 

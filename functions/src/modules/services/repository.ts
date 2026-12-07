@@ -49,26 +49,35 @@ export function toServiceDto(id: string, data: Record<string, unknown>): Service
   };
 }
 
-export async function getService(serviceId: string): Promise<ServiceRecord | undefined> {
-  const snapshot = await db.doc(`services/${serviceId}`).get();
-  if (!snapshot.exists) return undefined;
-  const data = snapshot.data() ?? {};
+export function toServiceRecord(id: string, data: Record<string, unknown>): ServiceRecord {
   return {
-    id: snapshot.id,
-    slug: String(data.slug ?? snapshot.id),
+    id,
+    slug: String(data.slug ?? id),
     name: String(data.name ?? ""),
     category: String(data.category ?? ""),
     description: String(data.description ?? ""),
     durationMinutes: Number(data.durationMinutes ?? 0),
     price: {
-      amount: Number(data.price?.amount ?? 0),
-      currencyCode: String(data.price?.currencyCode ?? "USD"),
+      amount: Number((data.price as { amount?: number } | undefined)?.amount ?? 0),
+      currencyCode: String(
+        (data.price as { currencyCode?: string } | undefined)?.currencyCode ?? "USD",
+      ),
     },
     imageUrl: String(data.imageUrl ?? ""),
     imageAlt: String(data.imageAlt ?? ""),
     featured: data.featured === true,
     isActive: data.isActive === true,
   };
+}
+
+export function serviceRef(serviceId: string) {
+  return db.doc(`services/${serviceId}`);
+}
+
+export async function getService(serviceId: string): Promise<ServiceRecord | undefined> {
+  const snapshot = await db.doc(`services/${serviceId}`).get();
+  if (!snapshot.exists) return undefined;
+  return toServiceRecord(snapshot.id, snapshot.data() ?? {});
 }
 
 /** Ordered by name; callers decide whether inactive services are included. */
