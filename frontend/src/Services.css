@@ -2230,3 +2230,192 @@
     grid-template-columns: 70px minmax(0, 1fr);
   }
 }
+
+/* Administrator — schedules, exceptions and appointments */
+.admin-select-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #465548;
+  font-size: 12px;
+  font-weight: 600;
+}
+.admin-select {
+  min-width: 260px;
+  margin-bottom: 18px;
+  padding: 10px 12px;
+  border: 1px solid #dedfd4;
+  border-radius: 3px;
+  background: white;
+  color: #344539;
+  font: inherit;
+  font-size: 14px;
+}
+.admin-week {
+  display: grid;
+  gap: 8px;
+}
+.admin-week__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid #eeede5;
+}
+.admin-week__row:first-child {
+  border-top: 0;
+}
+.admin-week__row[data-closed="true"] {
+  color: #9aa093;
+}
+.admin-week__day {
+  width: 96px;
+  color: #344539;
+  font-size: 13px;
+  font-weight: 600;
+}
+.admin-week__row input[type="time"] {
+  padding: 7px 9px;
+  border: 1px solid #dedfd4;
+  border-radius: 3px;
+  background: white;
+  color: #344539;
+  font: inherit;
+  font-size: 13px;
+}
+.admin-week__dash {
+  color: #9aa093;
+  font-size: 11px;
+}
+.admin-week__closed {
+  color: #9aa093;
+  font-size: 12px;
+}
+
+.admin-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+  padding: 18px 20px;
+}
+.admin-filters > div {
+  display: grid;
+  gap: 5px;
+}
+.admin-filters label {
+  color: #465548;
+  font-size: 11px;
+  font-weight: 600;
+}
+.admin-filters input,
+.admin-filters select {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid #dedfd4;
+  border-radius: 3px;
+  background: white;
+  color: #344539;
+  font: inherit;
+  font-size: 13px;
+}
+
+.admin-appointment-list,
+.admin-exception-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-appointment-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.3fr) minmax(0, 1.2fr) minmax(0, 1fr) auto 60px;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid #eeede5;
+  font-size: 12px;
+}
+.admin-appointment-row:first-child,
+.admin-exception-row:first-child {
+  border-top: 0;
+}
+.admin-appointment-row__when {
+  display: grid;
+  gap: 2px;
+  color: #344539;
+}
+.admin-appointment-row__when small {
+  color: #858a7e;
+  font-size: 11px;
+}
+.admin-appointment-row__service {
+  color: #344539;
+}
+.admin-appointment-row__staff {
+  color: #73796f;
+}
+
+.admin-exception-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1.1fr) minmax(0, 1.3fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  border-top: 1px solid #eeede5;
+  font-size: 12px;
+}
+.admin-exception-row__date {
+  color: #344539;
+}
+.admin-exception-row__staff {
+  color: #73796f;
+}
+.admin-exception-row__type {
+  color: #87916f;
+  text-transform: capitalize;
+}
+.admin-exception-row__actions {
+  display: inline-flex;
+  gap: 12px;
+}
+
+.admin-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.admin-inline-actions select {
+  min-width: 220px;
+  padding: 9px 11px;
+  border: 1px solid #dedfd4;
+  border-radius: 3px;
+  background: white;
+  color: #344539;
+  font: inherit;
+  font-size: 13px;
+}
+.admin-appointment-detail {
+  max-width: 820px;
+}
+
+@media (max-width: 900px) {
+  .admin-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-appointment-row {
+    grid-template-columns: 1fr auto;
+  }
+  .admin-exception-row {
+    grid-template-columns: 1fr auto;
+  }
+}
+@media (max-width: 700px) {
+  .admin-week__day {
+    width: 100%;
+  }
+  .admin-filters {
+    grid-template-columns: 1fr;
+  }
+}

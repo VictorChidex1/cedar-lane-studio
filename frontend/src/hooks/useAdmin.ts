@@ -4,8 +4,14 @@ import type { TeamMember } from '../features/team/teamMembers'
 import {
   adminFetchServices,
   adminFetchStaff,
+  fetchAdminAppointments,
+  fetchAdminExceptions,
+  fetchAdminSchedules,
   fetchAdminOverview,
+  type AdminAppointment,
+  type AdminException,
   type AdminOverview,
+  type AdminSchedule,
 } from '../lib/adminApi'
 import { errorMessage } from '../lib/catalogApi'
 import {
@@ -102,4 +108,47 @@ export function useAdminStaff() {
     'We could not load the team.',
   )
   return { state, staff: data, error, reload, setStaff: setData }
+}
+
+const loadExceptionList = () => fetchAdminExceptions({})
+
+export function useAdminSchedules() {
+  const { state, data, error, reload, setData } = useAdminResource<AdminSchedule[]>(
+    ADMIN_CACHE_KEYS.schedules,
+    fetchAdminSchedules,
+    [],
+    'We could not load working hours.',
+  )
+  return { state, schedules: data, error, reload, setSchedules: setData }
+}
+
+export function useAdminExceptions() {
+  const { state, data, error, reload, setData } = useAdminResource<AdminException[]>(
+    ADMIN_CACHE_KEYS.exceptions,
+    loadExceptionList,
+    [],
+    'We could not load schedule exceptions.',
+  )
+  return { state, exceptions: data, error, reload, setExceptions: setData }
+}
+
+export function useAdminAppointments(filters: {
+  fromDate: string
+  toDate: string
+  staffId?: string
+  status?: string
+}) {
+  const { fromDate, toDate, staffId, status } = filters
+  const loader = useCallback(
+    () => fetchAdminAppointments({ fromDate, toDate, staffId, status }),
+    [fromDate, toDate, staffId, status],
+  )
+  const key = `admin:appointments:${fromDate}:${toDate}:${staffId ?? ''}:${status ?? ''}`
+  const { state, data, error, reload } = useAdminResource<AdminAppointment[]>(
+    key,
+    loader,
+    [],
+    'We could not load appointments.',
+  )
+  return { state, appointments: data, error, reload }
 }

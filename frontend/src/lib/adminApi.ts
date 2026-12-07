@@ -100,3 +100,141 @@ export async function adminSetStaffActive(
   )
   return (await call({ staffId, isActive })).data
 }
+
+export type ScheduleDay = {
+  isWorking: boolean
+  startMinute: number
+  endMinute: number
+  breakStartMinute?: number
+  breakEndMinute?: number
+}
+
+export type AdminSchedule = {
+  staffId: string
+  name: string
+  isActive: boolean
+  workingHours: Record<string, ScheduleDay>
+}
+
+export type AdminException = {
+  id: string
+  staffId: string
+  staffName: string
+  date: string
+  type: string
+  startAt?: string
+  endAt?: string
+  isFullDay: boolean
+}
+
+export const EXCEPTION_TYPES = [
+  'annual-leave',
+  'sick-leave',
+  'public-holiday',
+  'unavailable',
+  'modified-hours',
+] as const
+
+export type ExceptionInput = {
+  staffId: string
+  type: string
+  fromDate: string
+  toDate?: string
+  startTime?: string
+  endTime?: string
+}
+
+export type AdminAppointment = {
+  id: string
+  customerId: string
+  staffId: string
+  staffName: string
+  serviceId: string
+  serviceName: string
+  startAt: string
+  endAt: string
+  status: string
+  durationMinutes: number
+  price: { amount: number; currencyCode: string }
+  cancelledAt?: string
+  timeZone: string
+}
+
+export async function fetchAdminSchedules(): Promise<AdminSchedule[]> {
+  const call = httpsCallable<Record<string, never>, { schedules: AdminSchedule[] }>(
+    functions,
+    'adminListSchedules',
+  )
+  return (await call({})).data.schedules
+}
+
+export async function saveAdminWorkingHours(
+  staffId: string,
+  workingHours: Record<string, ScheduleDay>,
+): Promise<AdminSchedule> {
+  const call = httpsCallable<{ staffId: string; workingHours: Record<string, ScheduleDay> }, AdminSchedule>(
+    functions,
+    'adminSaveWorkingHours',
+  )
+  return (await call({ staffId, workingHours })).data
+}
+
+export async function fetchAdminExceptions(input: {
+  staffId?: string
+  fromDate?: string
+  toDate?: string
+}): Promise<AdminException[]> {
+  const call = httpsCallable<typeof input, { exceptions: AdminException[] }>(
+    functions,
+    'adminListExceptions',
+  )
+  return (await call(input)).data.exceptions
+}
+
+export async function saveAdminExceptions(input: ExceptionInput): Promise<AdminException[]> {
+  const call = httpsCallable<ExceptionInput, { exceptions: AdminException[] }>(
+    functions,
+    'adminSaveExceptions',
+  )
+  return (await call(input)).data.exceptions
+}
+
+export async function deleteAdminException(exceptionId: string): Promise<void> {
+  const call = httpsCallable<{ exceptionId: string }, { id: string }>(
+    functions,
+    'adminDeleteException',
+  )
+  await call({ exceptionId })
+}
+
+export async function fetchAdminAppointments(input: {
+  fromDate?: string
+  toDate?: string
+  staffId?: string
+  status?: string
+}): Promise<AdminAppointment[]> {
+  const call = httpsCallable<typeof input, { appointments: AdminAppointment[] }>(
+    functions,
+    'adminListAppointments',
+  )
+  return (await call(input)).data.appointments
+}
+
+export async function fetchAdminAppointment(appointmentId: string): Promise<AdminAppointment> {
+  const call = httpsCallable<{ appointmentId: string }, AdminAppointment>(
+    functions,
+    'adminGetAppointment',
+  )
+  return (await call({ appointmentId })).data
+}
+
+export async function reassignAdminAppointment(
+  appointmentId: string,
+  staffId: string,
+): Promise<AdminAppointment> {
+  const call = httpsCallable<{ appointmentId: string; staffId: string }, AdminAppointment>(
+    functions,
+    'adminReassignAppointment',
+  )
+  return (await call({ appointmentId, staffId })).data
+}

@@ -7,6 +7,8 @@ export const ADMIN_CACHE_KEYS = {
   overview: 'admin:overview',
   services: 'admin:services',
   staff: 'admin:staff',
+  schedules: 'admin:schedules',
+  exceptions: 'admin:exceptions',
 } as const
 
 const TTL_MS = 60_000
@@ -24,6 +26,12 @@ export function writeCached(key: string, data: unknown) {
 
 export function invalidateCached(...keys: string[]) {
   for (const key of keys) store.delete(key)
+}
+
+export function invalidateCachedPrefix(prefix: string) {
+  for (const key of Array.from(store.keys())) {
+    if (key.startsWith(prefix)) store.delete(key)
+  }
 }
 
 /** Loads through the cache, de-duplicating concurrent requests for the same key. */

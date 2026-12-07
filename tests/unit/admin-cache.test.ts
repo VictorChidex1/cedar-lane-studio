@@ -44,6 +44,8 @@ describe('admin cache', () => {
       'admin:overview',
       'admin:services',
       'admin:staff',
+      'admin:schedules',
+      'admin:exceptions',
     ])
   })
 })

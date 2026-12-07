@@ -21,6 +21,10 @@ import { AdminDashboardPage } from './pages/AdminDashboardPage'
 import { AdminServiceFormPage } from './pages/AdminServiceFormPage'
 import { AdminStaffPage } from './pages/AdminStaffPage'
 import { AdminStaffFormPage } from './pages/AdminStaffFormPage'
+import { AdminSchedulesPage } from './pages/AdminSchedulesPage'
+import { AdminExceptionsPage } from './pages/AdminExceptionsPage'
+import { AdminAppointmentsPage } from './pages/AdminAppointmentsPage'
+import { AdminAppointmentDetailPage } from './pages/AdminAppointmentDetailPage'
 import { AboutPage } from './pages/AboutPage'
 import { ContactPage } from './pages/ContactPage'
 
@@ -79,10 +83,10 @@ function App() {
         <Route path="staff" element={<AdminStaffPage />} />
         <Route path="staff/new" element={<AdminStaffFormPage />} />
         <Route path="staff/:staffId" element={<AdminStaffFormPage />} />
-        <Route path="schedules" element={<PlaceholderPage eyebrow="AVAILABILITY" title="Schedules" description="Set regular working hours and staff availability." empty />} />
-        <Route path="schedule-exceptions" element={<PlaceholderPage eyebrow="AVAILABILITY" title="Schedule exceptions" description="Manage holidays, time off, and one-off schedule changes." empty />} />
-        <Route path="appointments" element={<PlaceholderPage eyebrow="BOOKING OPERATIONS" title="Appointments" description="View and manage appointments across the studio." empty />} />
-        <Route path="appointments/:appointmentId" element={<PlaceholderPage eyebrow="BOOKING OPERATIONS" title="Appointment details" description="Review this appointment and its management options." />} />
+        <Route path="schedules" element={<AdminSchedulesPage />} />
+        <Route path="schedule-exceptions" element={<AdminExceptionsPage />} />
+        <Route path="appointments" element={<AdminAppointmentsPage />} />
+        <Route path="appointments/:appointmentId" element={<AdminAppointmentDetailPage />} />
         <Route path="settings" element={<PlaceholderPage eyebrow="STUDIO SETTINGS" title="Settings" description="Studio preferences will be managed here." />} />
       </Route>
 

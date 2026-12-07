@@ -894,6 +894,7 @@
 }
 .admin-main-column {
   min-height: 100vh;
+  min-width: 0;
   margin-left: 258px;
 }
 .admin-topbar {
@@ -937,9 +938,11 @@
 }
 .admin-content {
   min-height: calc(100vh - 76px);
+  min-width: 0;
+  padding-inline: 38px;
 }
 .admin-content .page-content {
-  width: min(100% - 76px, 1050px);
+  width: min(100%, 1050px);
   padding-top: 51px;
 }
 .admin-content .page-heading h1 {
@@ -978,6 +981,9 @@
   }
   .admin-main-column {
     margin-left: 232px;
+  }
+  .admin-content {
+    padding-inline: 28px;
   }
 }
 
@@ -1236,9 +1242,10 @@
   }
   .admin-content {
     min-height: calc(100vh - 68px);
+    padding-inline: 18px;
   }
   .admin-content .page-content {
-    width: min(100% - 40px, 1050px);
+    width: 100%;
     padding-top: 42px;
   }
   .admin-content .page-heading h1 {
