@@ -19,7 +19,7 @@ import { addDays, getZonedParts, toDateKey } from "../../shared/time.js";
 import { createNotificationJob } from "../notifications/jobs.js";
 import { requiredIntervals, reservationId } from "../reservations/id.js";
 import { isFullDayException } from "../schedules/repository.js";
-import { getService, type ServiceRecord } from "../services/repository.js";
+import { getService } from "../services/repository.js";
 import {
   getStaff,
   isQualified,
@@ -112,12 +112,12 @@ function assertBookableWindow(start: Date, now: Date): void {
 
 function assertWithinWorkingHours(
   staff: StaffRecord,
-  service: ServiceRecord,
+  durationMinutes: number,
   start: Date,
 ): void {
   const parts = getZonedParts(start, STUDIO_TIME_ZONE);
   const startMinute = parts.hour * 60 + parts.minute;
-  const endMinute = startMinute + service.durationMinutes;
+  const endMinute = startMinute + durationMinutes;
 
   if (parts.minute % SLOT_STEP_MINUTES !== 0) {
     throw new BookingError(
@@ -184,7 +184,7 @@ export async function createAppointment(
     );
   }
 
-  assertWithinWorkingHours(staff, service, start);
+  assertWithinWorkingHours(staff, service.durationMinutes, start);
 
   const endMs = start.getTime() + service.durationMinutes * 60000;
   const intervals = requiredIntervals(start.getTime(), endMs, SLOT_STEP_MS);
@@ -383,5 +383,163 @@ export async function cancelAppointment(
     });
 
     return toDto(appointmentRef.id, { ...data, status: "cancelled" }, now);
+  });
+}
+
+export async function reassignAppointment(
+  input: { appointmentId: string; staffId: string; actorUid: string },
+  now: Date = new Date(),
+): Promise<AppointmentDto> {
+  if (!input.appointmentId || !input.staffId) {
+    throw new BookingError(
+      "invalid-argument",
+      "An appointment and a team member are required.",
+    );
+  }
+
+  const staff = await getStaff(input.staffId);
+  if (!staff || !staff.isActive || !staff.bookable) {
+    throw new BookingError("not-found", "That team member is not available.");
+  }
+
+  const appointmentRef = db.doc(`appointments/${input.appointmentId}`);
+
+  return db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(appointmentRef);
+    if (!snapshot.exists) {
+      throw new BookingError("not-found", "That appointment could not be found.");
+    }
+
+    const data = snapshot.data() ?? {};
+    if (data.status !== "confirmed") {
+      throw new BookingError(
+        "failed-precondition",
+        "Only confirmed appointments can be reassigned.",
+      );
+    }
+
+    const start = (data.startAt as Timestamp).toDate();
+    if (start.getTime() <= now.getTime()) {
+      throw new BookingError(
+        "failed-precondition",
+        "Past appointments cannot be reassigned.",
+      );
+    }
+    if (String(data.staffId ?? "") === staff.id) {
+      throw new BookingError(
+        "invalid-argument",
+        "That appointment is already assigned to this team member.",
+      );
+    }
+
+    const serviceId = String(data.serviceId ?? "");
+    if (!isQualified(staff, serviceId)) {
+      throw new BookingError(
+        "failed-precondition",
+        "That team member does not offer this service.",
+      );
+    }
+
+    const durationMinutes = Number(
+      (data.serviceSnapshot as { durationMinutes?: number } | undefined)?.durationMinutes ?? 0,
+    );
+    if (!Number.isFinite(durationMinutes) || durationMinutes <= 0) {
+      throw new BookingError("failed-precondition", "The appointment duration is missing.");
+    }
+
+    assertWithinWorkingHours(staff, durationMinutes, start);
+
+    const endMs = start.getTime() + durationMinutes * 60000;
+    const dateKey = toDateKey(start, STUDIO_TIME_ZONE);
+
+    const exceptionQuery = db
+      .collection("scheduleExceptions")
+      .where("staffId", "==", staff.id)
+      .where("date", "==", dateKey);
+    const exceptionSnapshot = await transaction.get(exceptionQuery);
+
+    for (const doc of exceptionSnapshot.docs) {
+      const exception = doc.data();
+      const startAt = exception.startAt as Timestamp | undefined;
+      const endAt = exception.endAt as Timestamp | undefined;
+      const fullDay = isFullDayException({
+        id: doc.id,
+        staffId: staff.id,
+        date: dateKey,
+        type: String(exception.type ?? ""),
+        startAtMs: startAt?.toMillis(),
+        endAtMs: endAt?.toMillis(),
+      });
+      const overlapsWindow =
+        startAt !== undefined &&
+        endAt !== undefined &&
+        start.getTime() < endAt.toMillis() &&
+        endMs > startAt.toMillis();
+
+      if (fullDay || overlapsWindow) {
+        throw new BookingError(
+          "failed-precondition",
+          "That team member is unavailable at that time.",
+        );
+      }
+    }
+
+    const intervals = requiredIntervals(start.getTime(), endMs, SLOT_STEP_MS);
+    const intervalRefs = intervals.map((intervalStart) =>
+      db.doc(`reservations/${reservationId(staff.id, intervalStart)}`),
+    );
+
+    const reservationSnapshot = await transaction.getAll(...intervalRefs);
+    if (reservationSnapshot.some((entry) => entry.exists)) {
+      throw new BookingError(
+        "unavailable",
+        "That team member is already booked at that time.",
+      );
+    }
+
+    // Only after the new intervals are confirmed free do we touch the old ones,
+    // so a failed reassignment leaves the appointment exactly as it was.
+    const previousReservationIds = Array.isArray(data.reservationIds)
+      ? (data.reservationIds as string[])
+      : [];
+    for (const id of previousReservationIds) {
+      transaction.delete(db.doc(`reservations/${id}`));
+    }
+
+    intervalRefs.forEach((ref, index) => {
+      transaction.create(ref, {
+        staffId: staff.id,
+        appointmentId: appointmentRef.id,
+        slotStart: Timestamp.fromMillis(intervals[index]),
+        slotEnd: Timestamp.fromMillis(intervals[index] + SLOT_STEP_MS),
+        createdAt: FieldValue.serverTimestamp(),
+      });
+    });
+
+    const staffSnapshot = { name: staff.name, role: staff.role };
+    const reservationIds = intervals.map((intervalStart) =>
+      reservationId(staff.id, intervalStart),
+    );
+
+    transaction.update(appointmentRef, {
+      staffId: staff.id,
+      staffSnapshot,
+      reservationIds,
+      reassignedAt: FieldValue.serverTimestamp(),
+      reassignedBy: input.actorUid,
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+
+    createNotificationJob(transaction, {
+      appointmentId: appointmentRef.id,
+      recipientId: String(data.customerId ?? ""),
+      type: "booking_reassigned",
+    });
+
+    return toDto(
+      appointmentRef.id,
+      { ...data, staffId: staff.id, staffSnapshot },
+      now,
+    );
   });
 }

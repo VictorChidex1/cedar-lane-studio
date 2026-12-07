@@ -3,7 +3,8 @@ import { db } from "../../shared/firebase.js";
 
 export type NotificationJobType =
   | "booking_confirmed"
-  | "booking_cancelled";
+  | "booking_cancelled"
+  | "booking_reassigned";
 
 /**
  * The job document is the handoff to the async notification worker (Phase 7).
