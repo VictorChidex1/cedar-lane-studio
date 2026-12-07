@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
 import { Brand } from '../../components/shared/Brand'
+import { SignOutButton } from '../../components/shared/SignOutButton'
 
 const customerLinks = [
   { to: '/appointments', label: 'My appointments', end: true },
@@ -17,7 +18,8 @@ export function CustomerLayout() {
           </nav>
           <div className="portal-header__actions">
             <LinkToBooking />
-            <NavLink className="back-to-site" to="/">Studio home <span aria-hidden="true">↗</span></NavLink>
+            <NavLink className="back-to-site" to="/">Studio home</NavLink>
+            <SignOutButton className="portal-signout" />
           </div>
         </div>
       </header>
@@ -28,5 +30,5 @@ export function CustomerLayout() {
 }
 
 function LinkToBooking() {
-  return <NavLink className="button button--small button--primary" to="/booking">Book a visit <span aria-hidden="true">↗</span></NavLink>
+  return <NavLink className="button button--small button--primary" to="/booking">Book a visit</NavLink>
 }

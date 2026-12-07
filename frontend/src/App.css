@@ -156,6 +156,19 @@
 .public-nav__account {
   margin-left: 11px;
 }
+.public-nav > .public-nav__signout {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #5d685e;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.public-nav > .public-nav__signout:hover {
+  color: var(--deep-green);
+}
 .public-nav__cta {
   font-size: 13px;
 }
@@ -712,7 +725,7 @@
 .portal-nav a,
 .back-to-site {
   color: #687267;
-  font-size: 11px;
+  font-size: 15px;
   text-decoration: none;
 }
 .portal-nav a.active {
@@ -722,8 +735,25 @@
 .portal-header__actions {
   gap: 20px;
 }
+.portal-header__actions .button {
+  font-size: 13px;
+}
 .back-to-site {
   white-space: nowrap;
+}
+.portal-signout {
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #687267;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.portal-signout:hover {
+  color: var(--deep-green);
 }
 .portal-main {
   flex: 1;
@@ -736,12 +766,14 @@
 }
 .portal-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  gap: 8px 13px;
   padding-top: 21px;
   padding-bottom: 21px;
   border-top: 1px solid var(--line);
   color: #858a80;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 /* Administrator workspace */
@@ -1022,6 +1054,13 @@
   .public-nav__account {
     margin: 0;
   }
+  .public-nav > .public-nav__signout {
+    width: 100%;
+    padding: 14px 5px;
+    border-bottom: 1px solid #f0f0e9;
+    font-size: 16px;
+    text-align: left;
+  }
   .public-nav__cta {
     align-self: flex-start;
     margin-top: 14px;
@@ -1146,14 +1185,19 @@
   }
   .portal-header__actions {
     gap: 12px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
   .portal-header__actions .button {
     min-height: 36px;
     padding-inline: 12px;
-    font-size: 10px;
+    font-size: 13px;
   }
   .back-to-site {
-    font-size: 9px;
+    font-size: 13px;
+  }
+  .portal-signout {
+    font-size: 13px;
   }
   .portal-main .page-content {
     padding-top: 43px;
@@ -1163,7 +1207,7 @@
   }
   .portal-footer {
     gap: 13px;
-    font-size: 9px;
+    font-size: 12px;
   }
   .admin-sidebar {
     z-index: 51;
@@ -1259,7 +1303,7 @@
     gap: 8px;
   }
   .back-to-site {
-    font-size: 8px;
+    font-size: 13px;
   }
   .empty-state {
     padding: 24px 17px;
