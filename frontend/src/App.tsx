@@ -14,6 +14,7 @@ import { ServicesPage } from './pages/ServicesPage'
 import { ServiceDetailsPage } from './pages/ServiceDetailsPage'
 import { BookingPage } from './pages/BookingPage'
 import { AdminServicesPage } from './pages/AdminServicesPage'
+import { AboutPage } from './pages/AboutPage'
 
 const RouteGuard = lazy(() => import('./app/auth/RouteGuard').then((module) => ({ default: module.RouteGuard })))
 
@@ -34,6 +35,7 @@ function App() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="about" element={<AboutPage />} />
         <Route path="services" element={<ServicesPage />} />
         <Route path="services/:serviceSlug" element={<ServiceDetailsPage />} />
         <Route path="booking" element={<BookingPage />} />

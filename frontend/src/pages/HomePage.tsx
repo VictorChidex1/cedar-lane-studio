@@ -75,6 +75,20 @@ export function HomePage() {
         </div>
       </section>
 
+      <section className="home-about page-container" aria-labelledby="home-about-title">
+        <div className="home-about__image-wrap">
+          <img src="/about-cedar-lane-studio.webp" alt="Illustrative, warm studio interior with salon chairs, greenery and treatment spaces" loading="lazy" />
+          <span className="home-about__image-note">A little room to breathe</span>
+        </div>
+        <div className="home-about__copy">
+          <p className="eyebrow">ABOUT CEDAR LANE STUDIO</p>
+          <h2 id="home-about-title">The experience starts with <em>good service.</em></h2>
+          <p>Cedar Lane Studio brings hair, beauty and wellbeing services together in a welcoming space.</p>
+          <p>We believe booking care should feel simple: explore services, review the details, and manage your appointment online. Expect thoughtful attention and a calm, comfortable experience.</p>
+          <Link className="about-story-link" to="/about">Discover our story <span aria-hidden="true">↗</span></Link>
+        </div>
+      </section>
+
       <section className="home-cta page-container">
         <div><p className="eyebrow">Whenever you’re ready</p><h2>Your next visit<br /><em>starts here.</em></h2></div>
         <Link className="button button--light" to="/booking">Find your appointment <span aria-hidden="true">↗</span></Link>

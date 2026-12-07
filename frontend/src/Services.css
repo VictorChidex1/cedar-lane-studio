@@ -156,3 +156,38 @@
   .booking-step p { margin: 0; }
   .home-process__footer { align-items: flex-start; flex-direction: column; gap: 14px; }
 }
+
+/* About Cedar Lane section and story page */
+.home-about { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 9%; padding-block: 88px 92px; }
+.home-about__image-wrap { position: relative; min-height: 390px; overflow: hidden; border-radius: 10px 100px 10px 10px; background: #e7e7d9; }
+.home-about__image-wrap img { display: block; width: 100%; height: 100%; min-height: 390px; object-fit: cover; }
+.home-about__image-note { position: absolute; right: 17px; bottom: 17px; padding: 10px 13px; border: 1px solid rgb(255 255 255 / 50%); border-radius: 999px; background: rgb(250 249 245 / 92%); color: #56634f; font-size: 9px; letter-spacing: .3px; backdrop-filter: blur(8px); }
+.home-about__copy { max-width: 485px; }
+.home-about__copy .eyebrow { margin-bottom: 14px; }
+.home-about__copy h2 { margin: 0 0 17px; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(38px, 4vw, 51px); font-weight: 500; letter-spacing: -1.3px; line-height: 1.08; }
+.home-about__copy h2 em { color: #758260; font-weight: 500; }
+.home-about__copy > p:not(.eyebrow) { margin: 0 0 13px; color: #73796f; font-size: 12px; line-height: 1.9; }
+.about-story-link { display: inline-flex; align-items: center; gap: 13px; margin-top: 9px; color: var(--deep-green); font-size: 11px; font-weight: 700; text-decoration: none; }
+.about-story-link:hover { text-decoration: underline; text-underline-offset: 5px; }
+.about-page { min-height: calc(100vh - 201px); background: #f5f4ed; }
+.about-page .page-content { padding-top: 57px; }
+.about-page .page-heading { margin-bottom: 27px; }
+.about-page__story { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+.about-page__image-wrap { min-height: 460px; background: #e7e7d9; }
+.about-page__image-wrap img { display: block; width: 100%; height: 100%; min-height: 460px; object-fit: cover; }
+.about-page__copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(28px, 5vw, 55px); }
+.about-page__copy .eyebrow { margin-bottom: 13px; }
+.about-page__copy h2 { margin: 0 0 16px; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(28px, 3vw, 38px); font-weight: 500; line-height: 1.15; }
+.about-page__copy > p:not(.eyebrow) { margin: 0 0 13px; color: #73796f; font-size: 12px; line-height: 1.9; }
+.about-page__copy .button { margin-top: 11px; }
+
+@media (max-width: 700px) {
+  .home-about { grid-template-columns: 1fr; gap: 27px; padding-block: 66px 68px; }
+  .home-about__image-wrap, .home-about__image-wrap img { min-height: 0; aspect-ratio: 1.35; }
+  .home-about__image-wrap { border-top-right-radius: 75px; }
+  .home-about__copy h2 { font-size: 42px; }
+  .about-page .page-content { padding-top: 42px; }
+  .about-page__story { grid-template-columns: 1fr; }
+  .about-page__image-wrap, .about-page__image-wrap img { min-height: 0; aspect-ratio: 1.35; }
+  .about-page__copy { padding: 26px 22px 29px; }
+}

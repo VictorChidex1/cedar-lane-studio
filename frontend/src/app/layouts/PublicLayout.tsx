@@ -5,6 +5,7 @@ import { Brand } from '../../components/shared/Brand'
 const publicLinks = [
   { to: '/', label: 'Home', end: true },
   { to: '/services', label: 'Services' },
+  { to: '/about', label: 'About' },
 ]
 const currentYear = new Date().getFullYear()
 
