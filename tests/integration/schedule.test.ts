@@ -83,6 +83,13 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
+  const customerJobs = await db
+    .collection('notificationJobs')
+    .where('recipientId', '==', CUSTOMER)
+    .get()
+    .catch(() => null)
+  for (const job of customerJobs?.docs ?? []) await job.ref.delete().catch(() => {})
+
   for (const id of createdAppointments) {
     const doc = await db.doc(`appointments/${id}`).get()
     const reservationIds = (doc.data()?.reservationIds ?? []) as string[]

@@ -240,3 +240,37 @@ export async function reassignAdminAppointment(
   )
   return (await call({ appointmentId, staffId })).data
 }
+
+export type AdminNotification = {
+  id: string
+  type: string
+  status: string
+  attempts: number
+  lastError?: string
+  createdAt?: string
+  processedAt?: string
+  appointmentId: string
+  serviceName: string
+  staffName: string
+  customerName: string
+  customerEmail: string
+  startAt?: string
+}
+
+export async function fetchAdminNotifications(): Promise<AdminNotification[]> {
+  const call = httpsCallable<Record<string, never>, { notifications: AdminNotification[] }>(
+    functions,
+    'adminListNotificationJobs',
+  )
+  return (await call({})).data.notifications
+}
+
+export async function retryAdminNotification(
+  jobId: string,
+): Promise<{ outcome: string; notification: AdminNotification }> {
+  const call = httpsCallable<{ jobId: string }, { outcome: string; notification: AdminNotification }>(
+    functions,
+    'adminRetryNotificationJob',
+  )
+  return (await call({ jobId })).data
+}

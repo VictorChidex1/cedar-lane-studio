@@ -26,6 +26,7 @@ import { AdminSchedulesPage } from './pages/AdminSchedulesPage'
 import { AdminExceptionsPage } from './pages/AdminExceptionsPage'
 import { AdminAppointmentsPage } from './pages/AdminAppointmentsPage'
 import { AdminAppointmentDetailPage } from './pages/AdminAppointmentDetailPage'
+import { AdminNotificationsPage } from './pages/AdminNotificationsPage'
 import { AboutPage } from './pages/AboutPage'
 import { ContactPage } from './pages/ContactPage'
 
@@ -88,6 +89,7 @@ function App() {
         <Route path="schedule-exceptions" element={<AdminExceptionsPage />} />
         <Route path="appointments" element={<AdminAppointmentsPage />} />
         <Route path="appointments/:appointmentId" element={<AdminAppointmentDetailPage />} />
+        <Route path="notifications" element={<AdminNotificationsPage />} />
         <Route path="settings" element={<PlaceholderPage eyebrow="STUDIO SETTINGS" title="Settings" description="Studio preferences will be managed here." />} />
       </Route>
 

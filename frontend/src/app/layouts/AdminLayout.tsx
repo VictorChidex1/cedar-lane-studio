@@ -8,6 +8,7 @@ import { prefetchAdminData } from '../../lib/adminPrefetch'
 const adminLinks = [
   { to: '/admin', label: 'Overview', icon: '◫', end: true },
   { to: '/admin/appointments', label: 'Appointments', icon: '▤' },
+  { to: '/admin/notifications', label: 'Notifications', icon: '✉' },
   { to: '/admin/services', label: 'Services', icon: '✳' },
   { to: '/admin/staff', label: 'Staff', icon: '♧' },
   { to: '/admin/schedules', label: 'Schedules', icon: '◷' },

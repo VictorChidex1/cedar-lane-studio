@@ -6,10 +6,12 @@ import {
   adminFetchStaff,
   fetchAdminAppointments,
   fetchAdminExceptions,
+  fetchAdminNotifications,
   fetchAdminSchedules,
   fetchAdminOverview,
   type AdminAppointment,
   type AdminException,
+  type AdminNotification,
   type AdminOverview,
   type AdminSchedule,
 } from '../lib/adminApi'
@@ -151,4 +153,14 @@ export function useAdminAppointments(filters: {
     'We could not load appointments.',
   )
   return { state, appointments: data, error, reload }
+}
+
+export function useAdminNotifications() {
+  const { state, data, error, reload, setData } = useAdminResource<AdminNotification[]>(
+    'admin:notifications',
+    fetchAdminNotifications,
+    [],
+    'We could not load notification jobs.',
+  )
+  return { state, notifications: data, error, reload, setNotifications: setData }
 }

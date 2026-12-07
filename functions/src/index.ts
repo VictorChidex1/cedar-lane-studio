@@ -17,6 +17,11 @@ import {
 } from "./modules/admin/exceptions.js";
 import { getAdminOverview as buildAdminOverview, type AdminOverview } from "./modules/admin/overview.js";
 import {
+  adminListNotificationJobs as listAdminNotifications,
+  adminRetryNotificationJob as retryAdminNotification,
+  type AdminNotificationJob,
+} from "./modules/admin/notifications.js";
+import {
   adminListSchedules as listSchedules,
   saveWorkingHours as saveSchedule,
   type ScheduleDto,
@@ -349,4 +354,33 @@ export const onNotificationJobCreated = onDocumentCreated(
     if (!jobId) return;
     await runNotificationJob(jobId);
   },
+);
+
+// --- Administrator: notifications ------------------------------------------
+
+export const adminListNotificationJobs = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<
+    { status?: string; limit?: number },
+    { notifications: AdminNotificationJob[] }
+  >(async (input) => ({
+    notifications: await listAdminNotifications({
+      status: input.status,
+      limit: input.limit,
+    }),
+  })),
+);
+
+export const adminRetryNotificationJob = onCall(
+  CALLABLE_OPTIONS,
+  adminCall<{ jobId?: string }, { outcome: string; notification: AdminNotificationJob }>(
+    async (input, caller) => {
+      const result = await retryAdminNotification(input.jobId ?? "");
+      logAdminAction(caller, "notification.retry", {
+        jobId: input.jobId,
+        outcome: result.outcome,
+      });
+      return result;
+    },
+  ),
 );
