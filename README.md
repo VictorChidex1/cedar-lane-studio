@@ -19,6 +19,12 @@ The frontend defaults to the local Firebase emulators in development. Start them
 - npm run typecheck
 - npm run build
 
+## UI components
+
+The frontend is configured for shadcn/ui with Tailwind CSS v4, the New York style, Radix primitives, Lucide icons, and Cedar Lane theme variables. Shared UI components live in `frontend/src/components/ui`; use `cn` from `@/lib/utils` to merge classes.
+
+Add components from the project root with `npx shadcn@latest add <component> --cwd frontend`.
+
 ## Firebase setup
 
 Copy frontend/.env.example to frontend/.env.local and set the web app values supplied by the approved Firebase project. Keep production secrets out of Vite variables; VITE_ variables are public client configuration. Client-side business writes must go through Cloud Functions.

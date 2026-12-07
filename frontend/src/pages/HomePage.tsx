@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import { ServiceCard } from '../features/services/ServiceCard'
+import { getFeaturedServices } from '../features/services/serviceCatalog'
 
 const highlights = [
   { number: '01', title: 'Choose your service', text: 'Explore the care that feels right for you.' },
@@ -26,6 +28,23 @@ export function HomePage() {
         </div>
         <div className="welcome-art">
           <img src="/cedar-lane-hero.png" alt="A stylist gently finishing a client’s hair in a warm, plant-filled Cedar Lane studio" />
+        </div>
+      </section>
+
+      <section className="home-services page-container" aria-labelledby="home-services-title">
+        <div className="home-services__header">
+          <div>
+            <p className="eyebrow">A LITTLE CARE, YOUR WAY</p>
+            <h2 id="home-services-title">Find your kind<br /><em>of reset.</em></h2>
+          </div>
+          <p className="home-services__intro">Explore thoughtful services across hair, beauty and wellbeing, all in one welcoming space.</p>
+        </div>
+        <div className="service-grid service-grid--featured">
+          {getFeaturedServices().map((service) => <ServiceCard key={service.id} service={service} />)}
+        </div>
+        <div className="home-services__footer">
+          <span>Three ways to make a little time for yourself.</span>
+          <Link className="home-services__all-link" to="/services">Explore all services <span aria-hidden="true">↗</span></Link>
         </div>
       </section>
 

@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import './App.css'
+import './Services.css'
 import { Link, Navigate, Route, Routes } from 'react-router'
 import { AdminLayout } from './app/layouts/AdminLayout'
 import { CustomerLayout } from './app/layouts/CustomerLayout'
@@ -9,6 +10,10 @@ import { EmptyState } from './components/ui/StatusPanel'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { LoadingState } from './components/ui/StatusPanel'
+import { ServicesPage } from './pages/ServicesPage'
+import { ServiceDetailsPage } from './pages/ServiceDetailsPage'
+import { BookingPage } from './pages/BookingPage'
+import { AdminServicesPage } from './pages/AdminServicesPage'
 
 const RouteGuard = lazy(() => import('./app/auth/RouteGuard').then((module) => ({ default: module.RouteGuard })))
 
@@ -29,9 +34,9 @@ function App() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<HomePage />} />
-        <Route path="services" element={<PlaceholderPage eyebrow="DISCOVER CEDAR LANE" title="Services" description="Explore the services and care available at Cedar Lane Studio." empty />} />
-        <Route path="services/:serviceId" element={<PlaceholderPage eyebrow="SERVICE DETAILS" title="A little more about this service" description="Service details and booking options will appear here." />} />
-        <Route path="booking" element={<PlaceholderPage eyebrow="YOUR NEXT VISIT" title="Book an appointment" description="Choose a service and find a time that works for you." />} />
+        <Route path="services" element={<ServicesPage />} />
+        <Route path="services/:serviceSlug" element={<ServiceDetailsPage />} />
+        <Route path="booking" element={<BookingPage />} />
         <Route path="booking/confirmation/:appointmentId" element={<PlaceholderPage eyebrow="APPOINTMENT DETAILS" title="Your appointment" description="Your confirmed visit details will appear here." />} />
         <Route path="login" element={<PlaceholderPage eyebrow="WELCOME BACK" title="Sign in to Cedar Lane" description="Access your appointments and account details." />} />
         <Route path="register" element={<PlaceholderPage eyebrow="A WARM WELCOME" title="Create your account" description="Set up your Cedar Lane account to keep your visits together." />} />
@@ -47,7 +52,7 @@ function App() {
       <Route path="admin" element={<RouteGuard access="admin"><AdminLayout /></RouteGuard>}>
         <Route index element={<PlaceholderPage eyebrow="STUDIO OVERVIEW" title="Good to see you" description="Your studio overview and today’s activity will appear here." />} />
         <Route path="dashboard" element={<Navigate to="/admin" replace />} />
-        <Route path="services" element={<PlaceholderPage eyebrow="STUDIO MENU" title="Services" description="Manage the services customers can book." empty />} />
+        <Route path="services" element={<AdminServicesPage />} />
         <Route path="services/new" element={<PlaceholderPage eyebrow="STUDIO MENU" title="Add a service" description="Create a service for the Cedar Lane menu." />} />
         <Route path="services/:serviceId" element={<PlaceholderPage eyebrow="STUDIO MENU" title="Edit service" description="Review and update this service." />} />
         <Route path="staff" element={<PlaceholderPage eyebrow="YOUR TEAM" title="Staff" description="Manage the people who care for Cedar Lane clients." empty />} />
