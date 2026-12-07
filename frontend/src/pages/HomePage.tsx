@@ -1,11 +1,12 @@
 import { Link } from 'react-router'
+import { CalendarDays, ClipboardCheck, Sparkles } from 'lucide-react'
 import { ServiceCard } from '../features/services/ServiceCard'
 import { getFeaturedServices } from '../features/services/serviceCatalog'
 
-const highlights = [
-  { number: '01', title: 'Choose your service', text: 'Explore the care that feels right for you.' },
-  { number: '02', title: 'Find a time', text: 'See appointment options that fit your day.' },
-  { number: '03', title: 'Settle in', text: 'We’ll take care of the details from there.' },
+const bookingSteps = [
+  { number: '01', title: 'Choose a service', text: 'Find the care that suits you and review its price and duration.', Icon: Sparkles },
+  { number: '02', title: 'Select a time', text: 'Pick an available appointment time that fits your day.', Icon: CalendarDays },
+  { number: '03', title: 'Confirm your appointment', text: 'Check your booking details, then confirm your visit.', Icon: ClipboardCheck },
 ]
 
 export function HomePage() {
@@ -48,21 +49,28 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="home-process">
+      <section className="home-process" aria-labelledby="booking-steps-title">
         <div className="page-container home-process__inner">
-          <div className="home-process__intro">
-            <p className="eyebrow">A simpler way to book</p>
-            <h2>Make space for<br /><em>feeling your best.</em></h2>
-            <p>From choosing a service to confirming a time, your visit starts with just a few easy steps.</p>
+          <div className="home-process__header">
+            <div className="home-process__intro">
+              <p className="eyebrow">YOUR VISIT, MADE SIMPLE</p>
+              <h2 id="booking-steps-title">Booking, <em>made simple.</em></h2>
+            </div>
+            <p>Choose your service, find a time that works, and confirm your visit in a few easy steps.</p>
           </div>
-          <div className="process-list">
-            {highlights.map((item) => (
-              <article className="process-step" key={item.number}>
-                <span className="process-step__number">{item.number}</span>
-                <div><h3>{item.title}</h3><p>{item.text}</p></div>
-                <span className="process-step__arrow" aria-hidden="true">↗</span>
-              </article>
+          <ol className="booking-flow">
+            {bookingSteps.map(({ number, title, text, Icon }) => (
+              <li className="booking-step" key={number}>
+                <span className="booking-step__icon"><Icon aria-hidden="true" size={19} strokeWidth={1.7} /></span>
+                <span className="booking-step__number">STEP {number}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
             ))}
+          </ol>
+          <div className="home-process__footer">
+            <span>Your next visit starts here.</span>
+            <Link className="button button--primary" to="/booking">Book an appointment <span aria-hidden="true">↗</span></Link>
           </div>
         </div>
       </section>

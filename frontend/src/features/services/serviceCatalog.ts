@@ -9,7 +9,10 @@ export type Service = {
   category: ServiceCategory;
   description: string;
   durationMinutes: number;
-  priceUsd: number;
+  price: {
+    amount: number;
+    currencyCode: string;
+  };
   imageUrl: string;
   imageAlt: string;
   featured: boolean;
@@ -27,7 +30,7 @@ export const serviceCatalog: Service[] = [
     description:
       "A personalised haircut finished with professional styling to complement your look.",
     durationMinutes: 60,
-    priceUsd: 55,
+    price: { amount: 55, currencyCode: "USD" },
     imageUrl: "/services/signature-haircut-styling.webp",
     imageAlt: "A stylist shaping a client’s hair in a calm, plant-filled salon",
     featured: true,
@@ -42,7 +45,7 @@ export const serviceCatalog: Service[] = [
     description:
       "A refreshing hair wash followed by a smooth, voluminous professional blow-dry.",
     durationMinutes: 45,
-    priceUsd: 35,
+    price: { amount: 35, currencyCode: "USD" },
     imageUrl: "/services/wash-and-blow-dry.webp",
     imageAlt: "A stylist creating a smooth, voluminous blow-dry with a round brush",
     featured: false,
@@ -56,7 +59,7 @@ export const serviceCatalog: Service[] = [
     description:
       "A nourishing treatment designed to restore moisture, improve softness and support healthier-looking hair.",
     durationMinutes: 45,
-    priceUsd: 40,
+    price: { amount: 40, currencyCode: "USD" },
     imageUrl: "/services/deep-conditioning-treatment.webp",
     imageAlt: "A stylist applying a nourishing conditioning treatment at a wash basin",
     featured: false,
@@ -70,7 +73,7 @@ export const serviceCatalog: Service[] = [
     description:
       "A personalised colour service to refresh your appearance with a rich, even finish.",
     durationMinutes: 120,
-    priceUsd: 95,
+    price: { amount: 95, currencyCode: "USD" },
     imageUrl: "/services/full-hair-colour.webp",
     imageAlt: "A colourist applying hair colour with a tint brush",
     featured: false,
@@ -84,7 +87,7 @@ export const serviceCatalog: Service[] = [
     description:
       "A relaxing facial treatment featuring cleansing, exfoliation and hydration tailored to individual skin needs.",
     durationMinutes: 60,
-    priceUsd: 65,
+    price: { amount: 65, currencyCode: "USD" },
     imageUrl: "/services/signature-facial.webp",
     imageAlt:
       "A relaxing beauty treatment in the warm, light-filled Cedar Lane studio",
@@ -99,7 +102,7 @@ export const serviceCatalog: Service[] = [
     description:
       "Nail shaping, cuticle care and a polished finish for beautifully maintained hands.",
     durationMinutes: 45,
-    priceUsd: 30,
+    price: { amount: 30, currencyCode: "USD" },
     imageUrl: "/services/classic-manicure.webp",
     imageAlt: "A nail technician applying a neutral polish during a classic manicure",
     featured: false,
@@ -113,7 +116,7 @@ export const serviceCatalog: Service[] = [
     description:
       "A complete foot-care experience with soaking, exfoliation, nail care and finishing polish.",
     durationMinutes: 60,
-    priceUsd: 40,
+    price: { amount: 40, currencyCode: "USD" },
     imageUrl: "/services/luxury-pedicure.webp",
     imageAlt: "A specialist providing foot care during a relaxing pedicure",
     featured: false,
@@ -127,7 +130,7 @@ export const serviceCatalog: Service[] = [
     description:
       "Professional brow grooming and shaping to complement your natural features.",
     durationMinutes: 30,
-    priceUsd: 25,
+    price: { amount: 25, currencyCode: "USD" },
     imageUrl: "/services/brow-shaping-and-definition.webp",
     imageAlt: "A brow artist brushing and shaping a client's eyebrows",
     featured: false,
@@ -141,7 +144,7 @@ export const serviceCatalog: Service[] = [
     description:
       "A calming full-body massage designed to encourage relaxation and ease everyday tension.",
     durationMinutes: 60,
-    priceUsd: 75,
+    price: { amount: 75, currencyCode: "USD" },
     imageUrl: "/services/relaxation-massage.webp",
     imageAlt:
       "A client relaxing during a calming massage in a softly lit studio",
@@ -156,7 +159,7 @@ export const serviceCatalog: Service[] = [
     description:
       "A soothing massage experience incorporating warmed stones to promote relaxation.",
     durationMinutes: 75,
-    priceUsd: 90,
+    price: { amount: 90, currencyCode: "USD" },
     imageUrl: "/services/hot-stone-therapy.webp",
     imageAlt: "A therapist placing warmed stones during a hot stone massage",
     featured: false,
@@ -170,7 +173,7 @@ export const serviceCatalog: Service[] = [
     description:
       "A restorative treatment incorporating aromatic essential oils and gentle massage techniques.",
     durationMinutes: 60,
-    priceUsd: 80,
+    price: { amount: 80, currencyCode: "USD" },
     imageUrl: "/services/aromatherapy-experience.webp",
     imageAlt: "Essential oils and botanicals prepared for an aromatherapy treatment",
     featured: false,
@@ -184,7 +187,7 @@ export const serviceCatalog: Service[] = [
     description:
       "A full-body exfoliation experience designed to leave skin feeling refreshed and smooth.",
     durationMinutes: 60,
-    priceUsd: 70,
+    price: { amount: 70, currencyCode: "USD" },
     imageUrl: "/services/body-renewal-treatment.webp",
     imageAlt: "A therapist exfoliating a client's forearm during a body renewal treatment",
     featured: false,

@@ -13,7 +13,7 @@ export function AdminServicesPage() {
             <img src={service.imageUrl} alt="" />
             <div className="admin-service-row__name"><span>{service.category}</span><h2>{service.name}</h2></div>
             <span className="admin-service-row__duration">{formatDuration(service.durationMinutes)}</span>
-            <strong>{formatPrice(service.priceUsd)}</strong>
+            <strong>{formatPrice(service.price.amount, service.price.currencyCode)}</strong>
             <span className={`admin-service-row__active${service.active ? '' : ' admin-service-row__inactive'}`}>{service.active ? 'Active' : 'Inactive'}</span>
           </article>
         ))}

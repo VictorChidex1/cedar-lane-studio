@@ -1,11 +1,8 @@
-const usdFormatter = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  maximumFractionDigits: 0,
-})
-
-export function formatPrice(priceUsd: number) {
-  return usdFormatter.format(priceUsd)
+export function formatPrice(amount: number, currencyCode: string) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: currencyCode,
+  }).format(amount)
 }
 
 export function formatDuration(durationMinutes: number) {

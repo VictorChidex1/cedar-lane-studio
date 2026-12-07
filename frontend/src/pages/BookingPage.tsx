@@ -20,7 +20,7 @@ export function BookingPage() {
             <p className="eyebrow">SELECTED SERVICE · {selectedService.category.toUpperCase()}</p>
             <h2 id="selected-service-title">{selectedService.name}</h2>
             <p>{selectedService.description}</p>
-            <div className="booking-selection__facts"><span><Clock3 aria-hidden="true" size={16} /> {formatDuration(selectedService.durationMinutes)}</span><strong>{formatPrice(selectedService.priceUsd)}</strong></div>
+            <div className="booking-selection__facts"><span><Clock3 aria-hidden="true" size={16} /> {formatDuration(selectedService.durationMinutes)}</span><strong>{formatPrice(selectedService.price.amount, selectedService.price.currencyCode)}</strong></div>
             <p className="booking-next-step">Choose a time in the next step. Appointment availability will connect here when the booking backend is ready.</p>
             <Link className="text-link" to="/services">Change service</Link>
           </div>
@@ -32,7 +32,7 @@ export function BookingPage() {
             {activeServices.map((service) => (
               <article className="booking-option surface-card" key={service.id}>
                 <div><span className="booking-option__category">{service.category}</span><h2>{service.name}</h2><p>{service.description}</p></div>
-                <div className="booking-option__footer"><span><Clock3 aria-hidden="true" size={15} /> {formatDuration(service.durationMinutes)}</span><strong>{formatPrice(service.priceUsd)}</strong></div>
+                <div className="booking-option__footer"><span><Clock3 aria-hidden="true" size={15} /> {formatDuration(service.durationMinutes)}</span><strong>{formatPrice(service.price.amount, service.price.currencyCode)}</strong></div>
                 <Link className="button button--primary button--small" to={`/booking?serviceId=${service.id}`}>Choose service</Link>
               </article>
             ))}

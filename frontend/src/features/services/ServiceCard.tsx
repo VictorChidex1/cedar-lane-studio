@@ -17,7 +17,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
       <div className="service-card__body">
         <div className="service-card__heading">
           <h3><Link to={`/services/${service.slug}`}>{service.name}</Link></h3>
-          <span className="service-card__price">{formatPrice(service.priceUsd)}</span>
+          <span className="service-card__price">{formatPrice(service.price.amount, service.price.currencyCode)}</span>
         </div>
         <p className="service-card__description">{service.description}</p>
         <div className="service-card__footer">

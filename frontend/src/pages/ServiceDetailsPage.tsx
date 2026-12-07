@@ -23,7 +23,7 @@ export function ServiceDetailsPage() {
           <p className="service-detail__description">{service.description}</p>
           <div className="service-detail__facts">
             <span><Clock3 aria-hidden="true" size={17} /> {formatDuration(service.durationMinutes)}</span>
-            <strong>{formatPrice(service.priceUsd)}</strong>
+            <strong>{formatPrice(service.price.amount, service.price.currencyCode)}</strong>
           </div>
           {service.active ? (
             <Link className="button button--primary" to={`/booking?serviceId=${service.id}`}>Book this service <span aria-hidden="true">↗</span></Link>
