@@ -50,6 +50,18 @@ export async function createBooking(input: {
   }
 }
 
+export async function fetchAppointment(appointmentId: string): Promise<Appointment> {
+  const call = httpsCallable<{ appointmentId: string }, Appointment>(
+    functions,
+    'getMyAppointment',
+  )
+  try {
+    return (await call({ appointmentId })).data
+  } catch (error) {
+    return toBookingError(error)
+  }
+}
+
 export async function fetchMyAppointments(): Promise<Appointment[]> {
   const call = httpsCallable<Record<string, never>, { appointments: Appointment[] }>(
     functions,

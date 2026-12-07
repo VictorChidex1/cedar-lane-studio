@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { ErrorState, LoadingState } from '../components/ui/StatusPanel'
 import type { Appointment } from '../features/booking/types'
-import { fetchMyAppointments } from '../lib/bookingApi'
+import { fetchAppointment } from '../lib/bookingApi'
 import { formatAppointmentDate, formatDuration, formatPrice, formatTime } from '../lib/formatters'
 
 type ViewState = 'loading' | 'ready' | 'missing' | 'error'
@@ -18,19 +18,19 @@ export function BookingConfirmationPage() {
     if (passed) return
     let active = true
 
-    fetchMyAppointments()
-      .then((appointments) => {
+    if (!appointmentId) {
+      setState('missing')
+      return
+    }
+
+    fetchAppointment(appointmentId)
+      .then((found) => {
         if (!active) return
-        const found = appointments.find((entry) => entry.id === appointmentId)
-        if (found) {
-          setAppointment(found)
-          setState('ready')
-        } else {
-          setState('missing')
-        }
+        setAppointment(found)
+        setState('ready')
       })
       .catch(() => {
-        if (active) setState('error')
+        if (active) setState('missing')
       })
 
     return () => {
