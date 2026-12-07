@@ -80,7 +80,7 @@ export function AdminAppointmentDetailPage() {
     setActionError('')
     try {
       await cancelBooking(appointment.id)
-      setAppointment({ ...appointment, status: 'cancelled' })
+      setAppointment(await fetchAdminAppointment(appointment.id))
       setConfirmingCancel(false)
       refreshCaches()
     } catch (cause) {
@@ -95,8 +95,10 @@ export function AdminAppointmentDetailPage() {
     setBusy(true)
     setActionError('')
     try {
-      const updated = await reassignAdminAppointment(appointment.id, reassignTo)
-      setAppointment(updated)
+      await reassignAdminAppointment(appointment.id, reassignTo)
+      // The callable returns the customer DTO; re-read the admin shape so the
+      // detail card (staffName, customerPhone, …) stays complete.
+      setAppointment(await fetchAdminAppointment(appointment.id))
       setReassignTo('')
       refreshCaches()
     } catch (cause) {

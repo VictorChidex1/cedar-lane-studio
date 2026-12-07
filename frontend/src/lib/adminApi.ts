@@ -2,6 +2,7 @@ import { httpsCallable } from 'firebase/functions'
 import { functions } from './firebase'
 import type { Service } from '../features/services/serviceCatalog'
 import type { TeamMember } from '../features/team/teamMembers'
+import type { Appointment } from '../features/booking/types'
 
 export type AdminOverview = {
   timeZone: string
@@ -234,8 +235,8 @@ export async function fetchAdminAppointment(appointmentId: string): Promise<Admi
 export async function reassignAdminAppointment(
   appointmentId: string,
   staffId: string,
-): Promise<AdminAppointment> {
-  const call = httpsCallable<{ appointmentId: string; staffId: string }, AdminAppointment>(
+): Promise<Appointment> {
+  const call = httpsCallable<{ appointmentId: string; staffId: string }, Appointment>(
     functions,
     'adminReassignAppointment',
   )
