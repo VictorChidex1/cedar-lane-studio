@@ -1,4 +1,5 @@
 import { onCall } from "firebase-functions/v2/https";
+import { onDocumentCreated } from "firebase-functions/v2/firestore";
 import { logAdminAction } from "./shared/audit.js";
 import { adminCall, publicCall, userCall } from "./shared/callable.js";
 
@@ -51,6 +52,7 @@ import {
 import { listServices as listActiveServices, type ServiceDto } from "./modules/services/repository.js";
 import { listStaff as listActiveStaff, type StaffDto } from "./modules/staff/repository.js";
 import { ensureUserProfile as ensureProfile, type UserProfile } from "./modules/users/service.js";
+import { processNotificationJob as runNotificationJob } from "./modules/notifications/worker.js";
 
 const CALLABLE_OPTIONS = {
   region: "us-central1",
@@ -327,4 +329,24 @@ export const adminReassignAppointment = onCall(
       return updated;
     },
   ),
+);
+
+// --- Notifications ----------------------------------------------------------
+
+/**
+ * Async worker: a booking/cancellation transaction writes a pending job, this
+ * trigger delivers it. Delivery never affects whether the booking succeeded.
+ */
+export const onNotificationJobCreated = onDocumentCreated(
+  {
+    document: "notificationJobs/{jobId}",
+    region: "us-central1",
+    maxInstances: 10,
+    timeoutSeconds: 60,
+  },
+  async (event) => {
+    const jobId = event.params.jobId;
+    if (!jobId) return;
+    await runNotificationJob(jobId);
+  },
 );
